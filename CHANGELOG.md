@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.55](https://github.com/devsy-org/api/compare/v1.0.54...v1.0.55) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** update module google.golang.org/grpc to v1.85.1 ([#131](https://github.com/devsy-org/api/issues/131)) ([b4c82cc](https://github.com/devsy-org/api/commit/b4c82cc8b16c7c6293b4b719e5fecadf7adc4046))
+
 ## [1.0.54](https://github.com/devsy-org/api/compare/v1.0.53...v1.0.54) (2026-12-09)
 
 
