@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.58](https://github.com/devsy-org/api/compare/v1.0.57...v1.0.58) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** update kubernetes monorepo to v0.38.0 ([#138](https://github.com/devsy-org/api/issues/138)) ([e09c759](https://github.com/devsy-org/api/commit/e09c759d0fd4603846be73014e87a9a66a297122))
+
 ## [1.0.57](https://github.com/devsy-org/api/compare/v1.0.56...v1.0.57) (2026-12-12)
 
 
