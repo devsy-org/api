@@ -8,8 +8,8 @@ import (
 
 // Interface provides access to all the informers in this group version.
 type Interface interface {
-	// HelmReleases returns a HelmReleaseInformer.
-	HelmReleases() HelmReleaseInformer
+	// HelmReleases returns a TypedHelmReleaseInformer.
+	HelmReleases() TypedHelmReleaseInformer
 }
 
 type version struct {
@@ -23,7 +23,7 @@ func New(f internalinterfaces.SharedInformerFactory, namespace string, tweakList
 	return &version{factory: f, namespace: namespace, tweakListOptions: tweakListOptions}
 }
 
-// HelmReleases returns a HelmReleaseInformer.
-func (v *version) HelmReleases() HelmReleaseInformer {
+// HelmReleases returns a TypedHelmReleaseInformer.
+func (v *version) HelmReleases() TypedHelmReleaseInformer {
 	return &helmReleaseInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
 }

@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // DevsyUpgradeInformer provides access to a shared informer and lister for
-// DevsyUpgrades.
+// DevsyUpgrades. Prefer using the type-safe variant (see [TypedDevsyUpgradeInformer]).
 type DevsyUpgradeInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.DevsyUpgradeLister
 }
+
+// TypedDevsyUpgradeInformer provides access to a shared informer and lister for
+// DevsyUpgrades, including the type-safe TypedInformer variant.
+// It is a superset of DevsyUpgradeInformer.
+type TypedDevsyUpgradeInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() DevsyUpgradeIndexInformer
+	Lister() managementv1.DevsyUpgradeLister
+}
+
+// DevsyUpgradeIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type DevsyUpgradeIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.DevsyUpgrade]
+
+// DevsyUpgradeHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for DevsyUpgrade.
+type DevsyUpgradeHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.DevsyUpgrade]
+
+// DevsyUpgradeDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for DevsyUpgrade.
+type DevsyUpgradeDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.DevsyUpgrade]
+
+// DevsyUpgradeFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for DevsyUpgrade.
+type DevsyUpgradeFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.DevsyUpgrade]
+
+// DevsyUpgradeIndexers is a specialization of [cache.TypedIndexers] for DevsyUpgrade.
+type DevsyUpgradeIndexers = cache.TypedIndexers[*apismanagementv1.DevsyUpgrade]
+
+// DeletedDevsyUpgrade is a specialization of [cache.DeletedObject] for DevsyUpgrade.
+type DeletedDevsyUpgrade = cache.DeletedObject[*apismanagementv1.DevsyUpgrade]
 
 type devsyUpgradeInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type devsyUpgradeInformer struct {
 // NewDevsyUpgradeInformer constructs a new informer for DevsyUpgrade type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedDevsyUpgradeInformer]).
 func NewDevsyUpgradeInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredDevsyUpgradeInformer(client, resyncPeriod, indexers, nil)
+	return NewDevsyUpgradeInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedDevsyUpgradeInformer constructs a new informer for DevsyUpgrade type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedDevsyUpgradeInformer(client versioned.Interface, resyncPeriod time.Duration, indexers DevsyUpgradeIndexers) DevsyUpgradeIndexInformer {
+	return NewTypedDevsyUpgradeInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredDevsyUpgradeInformer constructs a new informer for DevsyUpgrade type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredDevsyUpgradeInformer]).
 func NewFilteredDevsyUpgradeInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedDevsyUpgradeInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredDevsyUpgradeInformer constructs a new informer for DevsyUpgrade type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredDevsyUpgradeInformer(client versioned.Interface, resyncPeriod time.Duration, indexers DevsyUpgradeIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) DevsyUpgradeIndexInformer {
+	return NewTypedDevsyUpgradeInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewDevsyUpgradeInformerWithOptions constructs a new informer for DevsyUpgrade type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedDevsyUpgradeInformerWithOptions]).
+func NewDevsyUpgradeInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedDevsyUpgradeInformerWithOptions(client, options)
+}
+
+// NewTypedDevsyUpgradeInformerWithOptions constructs a new informer for DevsyUpgrade type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedDevsyUpgradeInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) DevsyUpgradeIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "devsyupgrades"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.DevsyUpgrade](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().DevsyUpgrades().List(context.Background(), options)
+				return client.ManagementV1().DevsyUpgrades().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().DevsyUpgrades().Watch(context.Background(), options)
+				return client.ManagementV1().DevsyUpgrades().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().DevsyUpgrades().List(ctx, options)
+				return client.ManagementV1().DevsyUpgrades().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().DevsyUpgrades().Watch(ctx, options)
+				return client.ManagementV1().DevsyUpgrades().Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.DevsyUpgrade{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *devsyUpgradeInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredDevsyUpgradeInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedDevsyUpgradeInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *devsyUpgradeInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.DevsyUpgrade{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *devsyUpgradeInformer) TypedInformer() DevsyUpgradeIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.DevsyUpgrade](f.factory.InformerFor(&apismanagementv1.DevsyUpgrade{}, f.defaultInformer))
 }
 
 func (f *devsyUpgradeInformer) Lister() managementv1.DevsyUpgradeLister {
 	return managementv1.NewDevsyUpgradeLister(f.Informer().GetIndexer())
+}
+
+// ToTypedDevsyUpgradeInformer converts an untyped informer into a TypedDevsyUpgradeInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *DevsyUpgrade. If that is not the case, calling type-safe methods of the returned
+// TypedDevsyUpgradeInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedDevsyUpgradeInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedDevsyUpgradeInformer(informer DevsyUpgradeInformer) TypedDevsyUpgradeInformer {
+	if informer, ok := informer.(TypedDevsyUpgradeInformer); ok {
+		return informer
+	}
+	return &devsyUpgradeTypedInformerAdapter{informer}
+}
+
+type devsyUpgradeTypedInformerAdapter struct {
+	DevsyUpgradeInformer
+}
+
+func (a *devsyUpgradeTypedInformerAdapter) TypedInformer() DevsyUpgradeIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.DevsyUpgrade](a.Informer())
+}
+
+// ToDevsyUpgradeIndexInformer converts an untyped informer into a DevsyUpgradeIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *DevsyUpgrade. If that is not the case, calling type-safe methods of the returned
+// DevsyUpgradeIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a DevsyUpgradeIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToDevsyUpgradeIndexInformer(informer cache.SharedIndexInformer) DevsyUpgradeIndexInformer {
+	if informer, ok := informer.(DevsyUpgradeIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.DevsyUpgrade](informer)
 }

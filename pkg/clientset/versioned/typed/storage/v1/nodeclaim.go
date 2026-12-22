@@ -26,6 +26,7 @@ type NodeClaimInterface interface {
 	// Add a +genclient:noStatus comment above the type to avoid generating UpdateStatus().
 	UpdateStatus(ctx context.Context, nodeClaim *storagev1.NodeClaim, opts metav1.UpdateOptions) (*storagev1.NodeClaim, error)
 	Delete(ctx context.Context, name string, opts metav1.DeleteOptions) error
+	DeleteWithResult(ctx context.Context, name string, opts metav1.DeleteOptions) (metav1.APIResult, error)
 	DeleteCollection(ctx context.Context, opts metav1.DeleteOptions, listOpts metav1.ListOptions) error
 	Get(ctx context.Context, name string, opts metav1.GetOptions) (*storagev1.NodeClaim, error)
 	List(ctx context.Context, opts metav1.ListOptions) (*storagev1.NodeClaimList, error)

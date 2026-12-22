@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // OwnedAccessKeyInformer provides access to a shared informer and lister for
-// OwnedAccessKeys.
+// OwnedAccessKeys. Prefer using the type-safe variant (see [TypedOwnedAccessKeyInformer]).
 type OwnedAccessKeyInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.OwnedAccessKeyLister
 }
+
+// TypedOwnedAccessKeyInformer provides access to a shared informer and lister for
+// OwnedAccessKeys, including the type-safe TypedInformer variant.
+// It is a superset of OwnedAccessKeyInformer.
+type TypedOwnedAccessKeyInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() OwnedAccessKeyIndexInformer
+	Lister() managementv1.OwnedAccessKeyLister
+}
+
+// OwnedAccessKeyIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type OwnedAccessKeyIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.OwnedAccessKey]
+
+// OwnedAccessKeyHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for OwnedAccessKey.
+type OwnedAccessKeyHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.OwnedAccessKey]
+
+// OwnedAccessKeyDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for OwnedAccessKey.
+type OwnedAccessKeyDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.OwnedAccessKey]
+
+// OwnedAccessKeyFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for OwnedAccessKey.
+type OwnedAccessKeyFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.OwnedAccessKey]
+
+// OwnedAccessKeyIndexers is a specialization of [cache.TypedIndexers] for OwnedAccessKey.
+type OwnedAccessKeyIndexers = cache.TypedIndexers[*apismanagementv1.OwnedAccessKey]
+
+// DeletedOwnedAccessKey is a specialization of [cache.DeletedObject] for OwnedAccessKey.
+type DeletedOwnedAccessKey = cache.DeletedObject[*apismanagementv1.OwnedAccessKey]
 
 type ownedAccessKeyInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type ownedAccessKeyInformer struct {
 // NewOwnedAccessKeyInformer constructs a new informer for OwnedAccessKey type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedOwnedAccessKeyInformer]).
 func NewOwnedAccessKeyInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredOwnedAccessKeyInformer(client, resyncPeriod, indexers, nil)
+	return NewOwnedAccessKeyInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedOwnedAccessKeyInformer constructs a new informer for OwnedAccessKey type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedOwnedAccessKeyInformer(client versioned.Interface, resyncPeriod time.Duration, indexers OwnedAccessKeyIndexers) OwnedAccessKeyIndexInformer {
+	return NewTypedOwnedAccessKeyInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredOwnedAccessKeyInformer constructs a new informer for OwnedAccessKey type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredOwnedAccessKeyInformer]).
 func NewFilteredOwnedAccessKeyInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedOwnedAccessKeyInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredOwnedAccessKeyInformer constructs a new informer for OwnedAccessKey type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredOwnedAccessKeyInformer(client versioned.Interface, resyncPeriod time.Duration, indexers OwnedAccessKeyIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) OwnedAccessKeyIndexInformer {
+	return NewTypedOwnedAccessKeyInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewOwnedAccessKeyInformerWithOptions constructs a new informer for OwnedAccessKey type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedOwnedAccessKeyInformerWithOptions]).
+func NewOwnedAccessKeyInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedOwnedAccessKeyInformerWithOptions(client, options)
+}
+
+// NewTypedOwnedAccessKeyInformerWithOptions constructs a new informer for OwnedAccessKey type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedOwnedAccessKeyInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) OwnedAccessKeyIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "ownedaccesskeys"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.OwnedAccessKey](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().OwnedAccessKeys().List(context.Background(), options)
+				return client.ManagementV1().OwnedAccessKeys().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().OwnedAccessKeys().Watch(context.Background(), options)
+				return client.ManagementV1().OwnedAccessKeys().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().OwnedAccessKeys().List(ctx, options)
+				return client.ManagementV1().OwnedAccessKeys().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().OwnedAccessKeys().Watch(ctx, options)
+				return client.ManagementV1().OwnedAccessKeys().Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.OwnedAccessKey{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *ownedAccessKeyInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredOwnedAccessKeyInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedOwnedAccessKeyInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *ownedAccessKeyInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.OwnedAccessKey{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *ownedAccessKeyInformer) TypedInformer() OwnedAccessKeyIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.OwnedAccessKey](f.factory.InformerFor(&apismanagementv1.OwnedAccessKey{}, f.defaultInformer))
 }
 
 func (f *ownedAccessKeyInformer) Lister() managementv1.OwnedAccessKeyLister {
 	return managementv1.NewOwnedAccessKeyLister(f.Informer().GetIndexer())
+}
+
+// ToTypedOwnedAccessKeyInformer converts an untyped informer into a TypedOwnedAccessKeyInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *OwnedAccessKey. If that is not the case, calling type-safe methods of the returned
+// TypedOwnedAccessKeyInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedOwnedAccessKeyInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedOwnedAccessKeyInformer(informer OwnedAccessKeyInformer) TypedOwnedAccessKeyInformer {
+	if informer, ok := informer.(TypedOwnedAccessKeyInformer); ok {
+		return informer
+	}
+	return &ownedAccessKeyTypedInformerAdapter{informer}
+}
+
+type ownedAccessKeyTypedInformerAdapter struct {
+	OwnedAccessKeyInformer
+}
+
+func (a *ownedAccessKeyTypedInformerAdapter) TypedInformer() OwnedAccessKeyIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.OwnedAccessKey](a.Informer())
+}
+
+// ToOwnedAccessKeyIndexInformer converts an untyped informer into a OwnedAccessKeyIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *OwnedAccessKey. If that is not the case, calling type-safe methods of the returned
+// OwnedAccessKeyIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a OwnedAccessKeyIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToOwnedAccessKeyIndexInformer(informer cache.SharedIndexInformer) OwnedAccessKeyIndexInformer {
+	if informer, ok := informer.(OwnedAccessKeyIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.OwnedAccessKey](informer)
 }

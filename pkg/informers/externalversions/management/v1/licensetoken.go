@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // LicenseTokenInformer provides access to a shared informer and lister for
-// LicenseTokens.
+// LicenseTokens. Prefer using the type-safe variant (see [TypedLicenseTokenInformer]).
 type LicenseTokenInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.LicenseTokenLister
 }
+
+// TypedLicenseTokenInformer provides access to a shared informer and lister for
+// LicenseTokens, including the type-safe TypedInformer variant.
+// It is a superset of LicenseTokenInformer.
+type TypedLicenseTokenInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() LicenseTokenIndexInformer
+	Lister() managementv1.LicenseTokenLister
+}
+
+// LicenseTokenIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type LicenseTokenIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.LicenseToken]
+
+// LicenseTokenHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for LicenseToken.
+type LicenseTokenHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.LicenseToken]
+
+// LicenseTokenDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for LicenseToken.
+type LicenseTokenDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.LicenseToken]
+
+// LicenseTokenFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for LicenseToken.
+type LicenseTokenFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.LicenseToken]
+
+// LicenseTokenIndexers is a specialization of [cache.TypedIndexers] for LicenseToken.
+type LicenseTokenIndexers = cache.TypedIndexers[*apismanagementv1.LicenseToken]
+
+// DeletedLicenseToken is a specialization of [cache.DeletedObject] for LicenseToken.
+type DeletedLicenseToken = cache.DeletedObject[*apismanagementv1.LicenseToken]
 
 type licenseTokenInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type licenseTokenInformer struct {
 // NewLicenseTokenInformer constructs a new informer for LicenseToken type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedLicenseTokenInformer]).
 func NewLicenseTokenInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredLicenseTokenInformer(client, resyncPeriod, indexers, nil)
+	return NewLicenseTokenInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedLicenseTokenInformer constructs a new informer for LicenseToken type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedLicenseTokenInformer(client versioned.Interface, resyncPeriod time.Duration, indexers LicenseTokenIndexers) LicenseTokenIndexInformer {
+	return NewTypedLicenseTokenInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredLicenseTokenInformer constructs a new informer for LicenseToken type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredLicenseTokenInformer]).
 func NewFilteredLicenseTokenInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedLicenseTokenInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredLicenseTokenInformer constructs a new informer for LicenseToken type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredLicenseTokenInformer(client versioned.Interface, resyncPeriod time.Duration, indexers LicenseTokenIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) LicenseTokenIndexInformer {
+	return NewTypedLicenseTokenInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewLicenseTokenInformerWithOptions constructs a new informer for LicenseToken type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedLicenseTokenInformerWithOptions]).
+func NewLicenseTokenInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedLicenseTokenInformerWithOptions(client, options)
+}
+
+// NewTypedLicenseTokenInformerWithOptions constructs a new informer for LicenseToken type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedLicenseTokenInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) LicenseTokenIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "licensetokens"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.LicenseToken](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().LicenseTokens().List(context.Background(), options)
+				return client.ManagementV1().LicenseTokens().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().LicenseTokens().Watch(context.Background(), options)
+				return client.ManagementV1().LicenseTokens().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().LicenseTokens().List(ctx, options)
+				return client.ManagementV1().LicenseTokens().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().LicenseTokens().Watch(ctx, options)
+				return client.ManagementV1().LicenseTokens().Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.LicenseToken{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *licenseTokenInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredLicenseTokenInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedLicenseTokenInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *licenseTokenInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.LicenseToken{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *licenseTokenInformer) TypedInformer() LicenseTokenIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.LicenseToken](f.factory.InformerFor(&apismanagementv1.LicenseToken{}, f.defaultInformer))
 }
 
 func (f *licenseTokenInformer) Lister() managementv1.LicenseTokenLister {
 	return managementv1.NewLicenseTokenLister(f.Informer().GetIndexer())
+}
+
+// ToTypedLicenseTokenInformer converts an untyped informer into a TypedLicenseTokenInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *LicenseToken. If that is not the case, calling type-safe methods of the returned
+// TypedLicenseTokenInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedLicenseTokenInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedLicenseTokenInformer(informer LicenseTokenInformer) TypedLicenseTokenInformer {
+	if informer, ok := informer.(TypedLicenseTokenInformer); ok {
+		return informer
+	}
+	return &licenseTokenTypedInformerAdapter{informer}
+}
+
+type licenseTokenTypedInformerAdapter struct {
+	LicenseTokenInformer
+}
+
+func (a *licenseTokenTypedInformerAdapter) TypedInformer() LicenseTokenIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.LicenseToken](a.Informer())
+}
+
+// ToLicenseTokenIndexInformer converts an untyped informer into a LicenseTokenIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *LicenseToken. If that is not the case, calling type-safe methods of the returned
+// LicenseTokenIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a LicenseTokenIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToLicenseTokenIndexInformer(informer cache.SharedIndexInformer) LicenseTokenIndexInformer {
+	if informer, ok := informer.(LicenseTokenIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.LicenseToken](informer)
 }

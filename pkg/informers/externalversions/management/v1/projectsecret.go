@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // ProjectSecretInformer provides access to a shared informer and lister for
-// ProjectSecrets.
+// ProjectSecrets. Prefer using the type-safe variant (see [TypedProjectSecretInformer]).
 type ProjectSecretInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.ProjectSecretLister
 }
+
+// TypedProjectSecretInformer provides access to a shared informer and lister for
+// ProjectSecrets, including the type-safe TypedInformer variant.
+// It is a superset of ProjectSecretInformer.
+type TypedProjectSecretInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() ProjectSecretIndexInformer
+	Lister() managementv1.ProjectSecretLister
+}
+
+// ProjectSecretIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type ProjectSecretIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.ProjectSecret]
+
+// ProjectSecretHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for ProjectSecret.
+type ProjectSecretHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.ProjectSecret]
+
+// ProjectSecretDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for ProjectSecret.
+type ProjectSecretDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.ProjectSecret]
+
+// ProjectSecretFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for ProjectSecret.
+type ProjectSecretFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.ProjectSecret]
+
+// ProjectSecretIndexers is a specialization of [cache.TypedIndexers] for ProjectSecret.
+type ProjectSecretIndexers = cache.TypedIndexers[*apismanagementv1.ProjectSecret]
+
+// DeletedProjectSecret is a specialization of [cache.DeletedObject] for ProjectSecret.
+type DeletedProjectSecret = cache.DeletedObject[*apismanagementv1.ProjectSecret]
 
 type projectSecretInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -32,55 +61,132 @@ type projectSecretInformer struct {
 // NewProjectSecretInformer constructs a new informer for ProjectSecret type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedProjectSecretInformer]).
 func NewProjectSecretInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredProjectSecretInformer(client, namespace, resyncPeriod, indexers, nil)
+	return NewProjectSecretInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedProjectSecretInformer constructs a new informer for ProjectSecret type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedProjectSecretInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers ProjectSecretIndexers) ProjectSecretIndexInformer {
+	return NewTypedProjectSecretInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredProjectSecretInformer constructs a new informer for ProjectSecret type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredProjectSecretInformer]).
 func NewFilteredProjectSecretInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedProjectSecretInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredProjectSecretInformer constructs a new informer for ProjectSecret type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredProjectSecretInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers ProjectSecretIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) ProjectSecretIndexInformer {
+	return NewTypedProjectSecretInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewProjectSecretInformerWithOptions constructs a new informer for ProjectSecret type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedProjectSecretInformerWithOptions]).
+func NewProjectSecretInformerWithOptions(client versioned.Interface, namespace string, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedProjectSecretInformerWithOptions(client, namespace, options)
+}
+
+// NewTypedProjectSecretInformerWithOptions constructs a new informer for ProjectSecret type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedProjectSecretInformerWithOptions(client versioned.Interface, namespace string, options internalinterfaces.InformerOptions) ProjectSecretIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "projectsecrets"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.ProjectSecret](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().ProjectSecrets(namespace).List(context.Background(), options)
+				return client.ManagementV1().ProjectSecrets(namespace).List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().ProjectSecrets(namespace).Watch(context.Background(), options)
+				return client.ManagementV1().ProjectSecrets(namespace).Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().ProjectSecrets(namespace).List(ctx, options)
+				return client.ManagementV1().ProjectSecrets(namespace).List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().ProjectSecrets(namespace).Watch(ctx, options)
+				return client.ManagementV1().ProjectSecrets(namespace).Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.ProjectSecret{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *projectSecretInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredProjectSecretInformer(client, f.namespace, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedProjectSecretInformerWithOptions(client, f.namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *projectSecretInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.ProjectSecret{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *projectSecretInformer) TypedInformer() ProjectSecretIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.ProjectSecret](f.factory.InformerFor(&apismanagementv1.ProjectSecret{}, f.defaultInformer))
 }
 
 func (f *projectSecretInformer) Lister() managementv1.ProjectSecretLister {
 	return managementv1.NewProjectSecretLister(f.Informer().GetIndexer())
+}
+
+// ToTypedProjectSecretInformer converts an untyped informer into a TypedProjectSecretInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *ProjectSecret. If that is not the case, calling type-safe methods of the returned
+// TypedProjectSecretInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedProjectSecretInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedProjectSecretInformer(informer ProjectSecretInformer) TypedProjectSecretInformer {
+	if informer, ok := informer.(TypedProjectSecretInformer); ok {
+		return informer
+	}
+	return &projectSecretTypedInformerAdapter{informer}
+}
+
+type projectSecretTypedInformerAdapter struct {
+	ProjectSecretInformer
+}
+
+func (a *projectSecretTypedInformerAdapter) TypedInformer() ProjectSecretIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.ProjectSecret](a.Informer())
+}
+
+// ToProjectSecretIndexInformer converts an untyped informer into a ProjectSecretIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *ProjectSecret. If that is not the case, calling type-safe methods of the returned
+// ProjectSecretIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a ProjectSecretIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToProjectSecretIndexInformer(informer cache.SharedIndexInformer) ProjectSecretIndexInformer {
+	if informer, ok := informer.(ProjectSecretIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.ProjectSecret](informer)
 }

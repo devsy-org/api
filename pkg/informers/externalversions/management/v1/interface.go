@@ -8,98 +8,98 @@ import (
 
 // Interface provides access to all the informers in this group version.
 type Interface interface {
-	// AgentAuditEvents returns a AgentAuditEventInformer.
-	AgentAuditEvents() AgentAuditEventInformer
-	// Announcements returns a AnnouncementInformer.
-	Announcements() AnnouncementInformer
-	// Apps returns a AppInformer.
-	Apps() AppInformer
-	// Backups returns a BackupInformer.
-	Backups() BackupInformer
-	// Clusters returns a ClusterInformer.
-	Clusters() ClusterInformer
-	// ClusterAccesses returns a ClusterAccessInformer.
-	ClusterAccesses() ClusterAccessInformer
-	// ClusterRoleTemplates returns a ClusterRoleTemplateInformer.
-	ClusterRoleTemplates() ClusterRoleTemplateInformer
-	// Configs returns a ConfigInformer.
-	Configs() ConfigInformer
-	// ConvertVirtualClusterConfigs returns a ConvertVirtualClusterConfigInformer.
-	ConvertVirtualClusterConfigs() ConvertVirtualClusterConfigInformer
-	// DatabaseConnectors returns a DatabaseConnectorInformer.
-	DatabaseConnectors() DatabaseConnectorInformer
-	// DevsyEnvironmentTemplates returns a DevsyEnvironmentTemplateInformer.
-	DevsyEnvironmentTemplates() DevsyEnvironmentTemplateInformer
-	// DevsyUpgrades returns a DevsyUpgradeInformer.
-	DevsyUpgrades() DevsyUpgradeInformer
-	// DevsyWorkspaceInstances returns a DevsyWorkspaceInstanceInformer.
-	DevsyWorkspaceInstances() DevsyWorkspaceInstanceInformer
-	// DevsyWorkspacePresets returns a DevsyWorkspacePresetInformer.
-	DevsyWorkspacePresets() DevsyWorkspacePresetInformer
-	// DevsyWorkspaceTemplates returns a DevsyWorkspaceTemplateInformer.
-	DevsyWorkspaceTemplates() DevsyWorkspaceTemplateInformer
-	// DirectClusterEndpointTokens returns a DirectClusterEndpointTokenInformer.
-	DirectClusterEndpointTokens() DirectClusterEndpointTokenInformer
-	// Events returns a EventInformer.
-	Events() EventInformer
-	// Features returns a FeatureInformer.
-	Features() FeatureInformer
-	// IngressAuthTokens returns a IngressAuthTokenInformer.
-	IngressAuthTokens() IngressAuthTokenInformer
-	// Licenses returns a LicenseInformer.
-	Licenses() LicenseInformer
-	// LicenseTokens returns a LicenseTokenInformer.
-	LicenseTokens() LicenseTokenInformer
-	// NodeClaims returns a NodeClaimInformer.
-	NodeClaims() NodeClaimInformer
-	// NodeEnvironments returns a NodeEnvironmentInformer.
-	NodeEnvironments() NodeEnvironmentInformer
-	// NodeProviders returns a NodeProviderInformer.
-	NodeProviders() NodeProviderInformer
-	// NodeTypes returns a NodeTypeInformer.
-	NodeTypes() NodeTypeInformer
-	// OIDCClients returns a OIDCClientInformer.
-	OIDCClients() OIDCClientInformer
-	// OwnedAccessKeys returns a OwnedAccessKeyInformer.
-	OwnedAccessKeys() OwnedAccessKeyInformer
-	// Projects returns a ProjectInformer.
-	Projects() ProjectInformer
-	// ProjectSecrets returns a ProjectSecretInformer.
-	ProjectSecrets() ProjectSecretInformer
-	// RedirectTokens returns a RedirectTokenInformer.
-	RedirectTokens() RedirectTokenInformer
-	// RegisterVirtualClusters returns a RegisterVirtualClusterInformer.
-	RegisterVirtualClusters() RegisterVirtualClusterInformer
-	// ResetAccessKeys returns a ResetAccessKeyInformer.
-	ResetAccessKeys() ResetAccessKeyInformer
-	// Selves returns a SelfInformer.
-	Selves() SelfInformer
-	// SelfSubjectAccessReviews returns a SelfSubjectAccessReviewInformer.
-	SelfSubjectAccessReviews() SelfSubjectAccessReviewInformer
-	// SharedSecrets returns a SharedSecretInformer.
-	SharedSecrets() SharedSecretInformer
-	// SpaceInstances returns a SpaceInstanceInformer.
-	SpaceInstances() SpaceInstanceInformer
-	// SpaceTemplates returns a SpaceTemplateInformer.
-	SpaceTemplates() SpaceTemplateInformer
-	// SubjectAccessReviews returns a SubjectAccessReviewInformer.
-	SubjectAccessReviews() SubjectAccessReviewInformer
-	// Tasks returns a TaskInformer.
-	Tasks() TaskInformer
-	// Teams returns a TeamInformer.
-	Teams() TeamInformer
-	// TranslateDevsyResourceNames returns a TranslateDevsyResourceNameInformer.
-	TranslateDevsyResourceNames() TranslateDevsyResourceNameInformer
-	// UsageDownloads returns a UsageDownloadInformer.
-	UsageDownloads() UsageDownloadInformer
-	// Users returns a UserInformer.
-	Users() UserInformer
-	// VirtualClusterInstances returns a VirtualClusterInstanceInformer.
-	VirtualClusterInstances() VirtualClusterInstanceInformer
-	// VirtualClusterSchemas returns a VirtualClusterSchemaInformer.
-	VirtualClusterSchemas() VirtualClusterSchemaInformer
-	// VirtualClusterTemplates returns a VirtualClusterTemplateInformer.
-	VirtualClusterTemplates() VirtualClusterTemplateInformer
+	// AgentAuditEvents returns a TypedAgentAuditEventInformer.
+	AgentAuditEvents() TypedAgentAuditEventInformer
+	// Announcements returns a TypedAnnouncementInformer.
+	Announcements() TypedAnnouncementInformer
+	// Apps returns a TypedAppInformer.
+	Apps() TypedAppInformer
+	// Backups returns a TypedBackupInformer.
+	Backups() TypedBackupInformer
+	// Clusters returns a TypedClusterInformer.
+	Clusters() TypedClusterInformer
+	// ClusterAccesses returns a TypedClusterAccessInformer.
+	ClusterAccesses() TypedClusterAccessInformer
+	// ClusterRoleTemplates returns a TypedClusterRoleTemplateInformer.
+	ClusterRoleTemplates() TypedClusterRoleTemplateInformer
+	// Configs returns a TypedConfigInformer.
+	Configs() TypedConfigInformer
+	// ConvertVirtualClusterConfigs returns a TypedConvertVirtualClusterConfigInformer.
+	ConvertVirtualClusterConfigs() TypedConvertVirtualClusterConfigInformer
+	// DatabaseConnectors returns a TypedDatabaseConnectorInformer.
+	DatabaseConnectors() TypedDatabaseConnectorInformer
+	// DevsyEnvironmentTemplates returns a TypedDevsyEnvironmentTemplateInformer.
+	DevsyEnvironmentTemplates() TypedDevsyEnvironmentTemplateInformer
+	// DevsyUpgrades returns a TypedDevsyUpgradeInformer.
+	DevsyUpgrades() TypedDevsyUpgradeInformer
+	// DevsyWorkspaceInstances returns a TypedDevsyWorkspaceInstanceInformer.
+	DevsyWorkspaceInstances() TypedDevsyWorkspaceInstanceInformer
+	// DevsyWorkspacePresets returns a TypedDevsyWorkspacePresetInformer.
+	DevsyWorkspacePresets() TypedDevsyWorkspacePresetInformer
+	// DevsyWorkspaceTemplates returns a TypedDevsyWorkspaceTemplateInformer.
+	DevsyWorkspaceTemplates() TypedDevsyWorkspaceTemplateInformer
+	// DirectClusterEndpointTokens returns a TypedDirectClusterEndpointTokenInformer.
+	DirectClusterEndpointTokens() TypedDirectClusterEndpointTokenInformer
+	// Events returns a TypedEventInformer.
+	Events() TypedEventInformer
+	// Features returns a TypedFeatureInformer.
+	Features() TypedFeatureInformer
+	// IngressAuthTokens returns a TypedIngressAuthTokenInformer.
+	IngressAuthTokens() TypedIngressAuthTokenInformer
+	// Licenses returns a TypedLicenseInformer.
+	Licenses() TypedLicenseInformer
+	// LicenseTokens returns a TypedLicenseTokenInformer.
+	LicenseTokens() TypedLicenseTokenInformer
+	// NodeClaims returns a TypedNodeClaimInformer.
+	NodeClaims() TypedNodeClaimInformer
+	// NodeEnvironments returns a TypedNodeEnvironmentInformer.
+	NodeEnvironments() TypedNodeEnvironmentInformer
+	// NodeProviders returns a TypedNodeProviderInformer.
+	NodeProviders() TypedNodeProviderInformer
+	// NodeTypes returns a TypedNodeTypeInformer.
+	NodeTypes() TypedNodeTypeInformer
+	// OIDCClients returns a TypedOIDCClientInformer.
+	OIDCClients() TypedOIDCClientInformer
+	// OwnedAccessKeys returns a TypedOwnedAccessKeyInformer.
+	OwnedAccessKeys() TypedOwnedAccessKeyInformer
+	// Projects returns a TypedProjectInformer.
+	Projects() TypedProjectInformer
+	// ProjectSecrets returns a TypedProjectSecretInformer.
+	ProjectSecrets() TypedProjectSecretInformer
+	// RedirectTokens returns a TypedRedirectTokenInformer.
+	RedirectTokens() TypedRedirectTokenInformer
+	// RegisterVirtualClusters returns a TypedRegisterVirtualClusterInformer.
+	RegisterVirtualClusters() TypedRegisterVirtualClusterInformer
+	// ResetAccessKeys returns a TypedResetAccessKeyInformer.
+	ResetAccessKeys() TypedResetAccessKeyInformer
+	// Selves returns a TypedSelfInformer.
+	Selves() TypedSelfInformer
+	// SelfSubjectAccessReviews returns a TypedSelfSubjectAccessReviewInformer.
+	SelfSubjectAccessReviews() TypedSelfSubjectAccessReviewInformer
+	// SharedSecrets returns a TypedSharedSecretInformer.
+	SharedSecrets() TypedSharedSecretInformer
+	// SpaceInstances returns a TypedSpaceInstanceInformer.
+	SpaceInstances() TypedSpaceInstanceInformer
+	// SpaceTemplates returns a TypedSpaceTemplateInformer.
+	SpaceTemplates() TypedSpaceTemplateInformer
+	// SubjectAccessReviews returns a TypedSubjectAccessReviewInformer.
+	SubjectAccessReviews() TypedSubjectAccessReviewInformer
+	// Tasks returns a TypedTaskInformer.
+	Tasks() TypedTaskInformer
+	// Teams returns a TypedTeamInformer.
+	Teams() TypedTeamInformer
+	// TranslateDevsyResourceNames returns a TypedTranslateDevsyResourceNameInformer.
+	TranslateDevsyResourceNames() TypedTranslateDevsyResourceNameInformer
+	// UsageDownloads returns a TypedUsageDownloadInformer.
+	UsageDownloads() TypedUsageDownloadInformer
+	// Users returns a TypedUserInformer.
+	Users() TypedUserInformer
+	// VirtualClusterInstances returns a TypedVirtualClusterInstanceInformer.
+	VirtualClusterInstances() TypedVirtualClusterInstanceInformer
+	// VirtualClusterSchemas returns a TypedVirtualClusterSchemaInformer.
+	VirtualClusterSchemas() TypedVirtualClusterSchemaInformer
+	// VirtualClusterTemplates returns a TypedVirtualClusterTemplateInformer.
+	VirtualClusterTemplates() TypedVirtualClusterTemplateInformer
 }
 
 type version struct {
@@ -113,232 +113,232 @@ func New(f internalinterfaces.SharedInformerFactory, namespace string, tweakList
 	return &version{factory: f, namespace: namespace, tweakListOptions: tweakListOptions}
 }
 
-// AgentAuditEvents returns a AgentAuditEventInformer.
-func (v *version) AgentAuditEvents() AgentAuditEventInformer {
+// AgentAuditEvents returns a TypedAgentAuditEventInformer.
+func (v *version) AgentAuditEvents() TypedAgentAuditEventInformer {
 	return &agentAuditEventInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// Announcements returns a AnnouncementInformer.
-func (v *version) Announcements() AnnouncementInformer {
+// Announcements returns a TypedAnnouncementInformer.
+func (v *version) Announcements() TypedAnnouncementInformer {
 	return &announcementInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// Apps returns a AppInformer.
-func (v *version) Apps() AppInformer {
+// Apps returns a TypedAppInformer.
+func (v *version) Apps() TypedAppInformer {
 	return &appInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// Backups returns a BackupInformer.
-func (v *version) Backups() BackupInformer {
+// Backups returns a TypedBackupInformer.
+func (v *version) Backups() TypedBackupInformer {
 	return &backupInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// Clusters returns a ClusterInformer.
-func (v *version) Clusters() ClusterInformer {
+// Clusters returns a TypedClusterInformer.
+func (v *version) Clusters() TypedClusterInformer {
 	return &clusterInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// ClusterAccesses returns a ClusterAccessInformer.
-func (v *version) ClusterAccesses() ClusterAccessInformer {
+// ClusterAccesses returns a TypedClusterAccessInformer.
+func (v *version) ClusterAccesses() TypedClusterAccessInformer {
 	return &clusterAccessInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// ClusterRoleTemplates returns a ClusterRoleTemplateInformer.
-func (v *version) ClusterRoleTemplates() ClusterRoleTemplateInformer {
+// ClusterRoleTemplates returns a TypedClusterRoleTemplateInformer.
+func (v *version) ClusterRoleTemplates() TypedClusterRoleTemplateInformer {
 	return &clusterRoleTemplateInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// Configs returns a ConfigInformer.
-func (v *version) Configs() ConfigInformer {
+// Configs returns a TypedConfigInformer.
+func (v *version) Configs() TypedConfigInformer {
 	return &configInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// ConvertVirtualClusterConfigs returns a ConvertVirtualClusterConfigInformer.
-func (v *version) ConvertVirtualClusterConfigs() ConvertVirtualClusterConfigInformer {
+// ConvertVirtualClusterConfigs returns a TypedConvertVirtualClusterConfigInformer.
+func (v *version) ConvertVirtualClusterConfigs() TypedConvertVirtualClusterConfigInformer {
 	return &convertVirtualClusterConfigInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// DatabaseConnectors returns a DatabaseConnectorInformer.
-func (v *version) DatabaseConnectors() DatabaseConnectorInformer {
+// DatabaseConnectors returns a TypedDatabaseConnectorInformer.
+func (v *version) DatabaseConnectors() TypedDatabaseConnectorInformer {
 	return &databaseConnectorInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// DevsyEnvironmentTemplates returns a DevsyEnvironmentTemplateInformer.
-func (v *version) DevsyEnvironmentTemplates() DevsyEnvironmentTemplateInformer {
+// DevsyEnvironmentTemplates returns a TypedDevsyEnvironmentTemplateInformer.
+func (v *version) DevsyEnvironmentTemplates() TypedDevsyEnvironmentTemplateInformer {
 	return &devsyEnvironmentTemplateInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// DevsyUpgrades returns a DevsyUpgradeInformer.
-func (v *version) DevsyUpgrades() DevsyUpgradeInformer {
+// DevsyUpgrades returns a TypedDevsyUpgradeInformer.
+func (v *version) DevsyUpgrades() TypedDevsyUpgradeInformer {
 	return &devsyUpgradeInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// DevsyWorkspaceInstances returns a DevsyWorkspaceInstanceInformer.
-func (v *version) DevsyWorkspaceInstances() DevsyWorkspaceInstanceInformer {
+// DevsyWorkspaceInstances returns a TypedDevsyWorkspaceInstanceInformer.
+func (v *version) DevsyWorkspaceInstances() TypedDevsyWorkspaceInstanceInformer {
 	return &devsyWorkspaceInstanceInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
 }
 
-// DevsyWorkspacePresets returns a DevsyWorkspacePresetInformer.
-func (v *version) DevsyWorkspacePresets() DevsyWorkspacePresetInformer {
+// DevsyWorkspacePresets returns a TypedDevsyWorkspacePresetInformer.
+func (v *version) DevsyWorkspacePresets() TypedDevsyWorkspacePresetInformer {
 	return &devsyWorkspacePresetInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// DevsyWorkspaceTemplates returns a DevsyWorkspaceTemplateInformer.
-func (v *version) DevsyWorkspaceTemplates() DevsyWorkspaceTemplateInformer {
+// DevsyWorkspaceTemplates returns a TypedDevsyWorkspaceTemplateInformer.
+func (v *version) DevsyWorkspaceTemplates() TypedDevsyWorkspaceTemplateInformer {
 	return &devsyWorkspaceTemplateInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// DirectClusterEndpointTokens returns a DirectClusterEndpointTokenInformer.
-func (v *version) DirectClusterEndpointTokens() DirectClusterEndpointTokenInformer {
+// DirectClusterEndpointTokens returns a TypedDirectClusterEndpointTokenInformer.
+func (v *version) DirectClusterEndpointTokens() TypedDirectClusterEndpointTokenInformer {
 	return &directClusterEndpointTokenInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// Events returns a EventInformer.
-func (v *version) Events() EventInformer {
+// Events returns a TypedEventInformer.
+func (v *version) Events() TypedEventInformer {
 	return &eventInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// Features returns a FeatureInformer.
-func (v *version) Features() FeatureInformer {
+// Features returns a TypedFeatureInformer.
+func (v *version) Features() TypedFeatureInformer {
 	return &featureInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// IngressAuthTokens returns a IngressAuthTokenInformer.
-func (v *version) IngressAuthTokens() IngressAuthTokenInformer {
+// IngressAuthTokens returns a TypedIngressAuthTokenInformer.
+func (v *version) IngressAuthTokens() TypedIngressAuthTokenInformer {
 	return &ingressAuthTokenInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// Licenses returns a LicenseInformer.
-func (v *version) Licenses() LicenseInformer {
+// Licenses returns a TypedLicenseInformer.
+func (v *version) Licenses() TypedLicenseInformer {
 	return &licenseInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// LicenseTokens returns a LicenseTokenInformer.
-func (v *version) LicenseTokens() LicenseTokenInformer {
+// LicenseTokens returns a TypedLicenseTokenInformer.
+func (v *version) LicenseTokens() TypedLicenseTokenInformer {
 	return &licenseTokenInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// NodeClaims returns a NodeClaimInformer.
-func (v *version) NodeClaims() NodeClaimInformer {
+// NodeClaims returns a TypedNodeClaimInformer.
+func (v *version) NodeClaims() TypedNodeClaimInformer {
 	return &nodeClaimInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
 }
 
-// NodeEnvironments returns a NodeEnvironmentInformer.
-func (v *version) NodeEnvironments() NodeEnvironmentInformer {
+// NodeEnvironments returns a TypedNodeEnvironmentInformer.
+func (v *version) NodeEnvironments() TypedNodeEnvironmentInformer {
 	return &nodeEnvironmentInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
 }
 
-// NodeProviders returns a NodeProviderInformer.
-func (v *version) NodeProviders() NodeProviderInformer {
+// NodeProviders returns a TypedNodeProviderInformer.
+func (v *version) NodeProviders() TypedNodeProviderInformer {
 	return &nodeProviderInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// NodeTypes returns a NodeTypeInformer.
-func (v *version) NodeTypes() NodeTypeInformer {
+// NodeTypes returns a TypedNodeTypeInformer.
+func (v *version) NodeTypes() TypedNodeTypeInformer {
 	return &nodeTypeInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// OIDCClients returns a OIDCClientInformer.
-func (v *version) OIDCClients() OIDCClientInformer {
+// OIDCClients returns a TypedOIDCClientInformer.
+func (v *version) OIDCClients() TypedOIDCClientInformer {
 	return &oIDCClientInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// OwnedAccessKeys returns a OwnedAccessKeyInformer.
-func (v *version) OwnedAccessKeys() OwnedAccessKeyInformer {
+// OwnedAccessKeys returns a TypedOwnedAccessKeyInformer.
+func (v *version) OwnedAccessKeys() TypedOwnedAccessKeyInformer {
 	return &ownedAccessKeyInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// Projects returns a ProjectInformer.
-func (v *version) Projects() ProjectInformer {
+// Projects returns a TypedProjectInformer.
+func (v *version) Projects() TypedProjectInformer {
 	return &projectInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// ProjectSecrets returns a ProjectSecretInformer.
-func (v *version) ProjectSecrets() ProjectSecretInformer {
+// ProjectSecrets returns a TypedProjectSecretInformer.
+func (v *version) ProjectSecrets() TypedProjectSecretInformer {
 	return &projectSecretInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
 }
 
-// RedirectTokens returns a RedirectTokenInformer.
-func (v *version) RedirectTokens() RedirectTokenInformer {
+// RedirectTokens returns a TypedRedirectTokenInformer.
+func (v *version) RedirectTokens() TypedRedirectTokenInformer {
 	return &redirectTokenInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// RegisterVirtualClusters returns a RegisterVirtualClusterInformer.
-func (v *version) RegisterVirtualClusters() RegisterVirtualClusterInformer {
+// RegisterVirtualClusters returns a TypedRegisterVirtualClusterInformer.
+func (v *version) RegisterVirtualClusters() TypedRegisterVirtualClusterInformer {
 	return &registerVirtualClusterInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// ResetAccessKeys returns a ResetAccessKeyInformer.
-func (v *version) ResetAccessKeys() ResetAccessKeyInformer {
+// ResetAccessKeys returns a TypedResetAccessKeyInformer.
+func (v *version) ResetAccessKeys() TypedResetAccessKeyInformer {
 	return &resetAccessKeyInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// Selves returns a SelfInformer.
-func (v *version) Selves() SelfInformer {
+// Selves returns a TypedSelfInformer.
+func (v *version) Selves() TypedSelfInformer {
 	return &selfInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// SelfSubjectAccessReviews returns a SelfSubjectAccessReviewInformer.
-func (v *version) SelfSubjectAccessReviews() SelfSubjectAccessReviewInformer {
+// SelfSubjectAccessReviews returns a TypedSelfSubjectAccessReviewInformer.
+func (v *version) SelfSubjectAccessReviews() TypedSelfSubjectAccessReviewInformer {
 	return &selfSubjectAccessReviewInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// SharedSecrets returns a SharedSecretInformer.
-func (v *version) SharedSecrets() SharedSecretInformer {
+// SharedSecrets returns a TypedSharedSecretInformer.
+func (v *version) SharedSecrets() TypedSharedSecretInformer {
 	return &sharedSecretInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
 }
 
-// SpaceInstances returns a SpaceInstanceInformer.
-func (v *version) SpaceInstances() SpaceInstanceInformer {
+// SpaceInstances returns a TypedSpaceInstanceInformer.
+func (v *version) SpaceInstances() TypedSpaceInstanceInformer {
 	return &spaceInstanceInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
 }
 
-// SpaceTemplates returns a SpaceTemplateInformer.
-func (v *version) SpaceTemplates() SpaceTemplateInformer {
+// SpaceTemplates returns a TypedSpaceTemplateInformer.
+func (v *version) SpaceTemplates() TypedSpaceTemplateInformer {
 	return &spaceTemplateInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// SubjectAccessReviews returns a SubjectAccessReviewInformer.
-func (v *version) SubjectAccessReviews() SubjectAccessReviewInformer {
+// SubjectAccessReviews returns a TypedSubjectAccessReviewInformer.
+func (v *version) SubjectAccessReviews() TypedSubjectAccessReviewInformer {
 	return &subjectAccessReviewInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// Tasks returns a TaskInformer.
-func (v *version) Tasks() TaskInformer {
+// Tasks returns a TypedTaskInformer.
+func (v *version) Tasks() TypedTaskInformer {
 	return &taskInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// Teams returns a TeamInformer.
-func (v *version) Teams() TeamInformer {
+// Teams returns a TypedTeamInformer.
+func (v *version) Teams() TypedTeamInformer {
 	return &teamInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// TranslateDevsyResourceNames returns a TranslateDevsyResourceNameInformer.
-func (v *version) TranslateDevsyResourceNames() TranslateDevsyResourceNameInformer {
+// TranslateDevsyResourceNames returns a TypedTranslateDevsyResourceNameInformer.
+func (v *version) TranslateDevsyResourceNames() TypedTranslateDevsyResourceNameInformer {
 	return &translateDevsyResourceNameInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// UsageDownloads returns a UsageDownloadInformer.
-func (v *version) UsageDownloads() UsageDownloadInformer {
+// UsageDownloads returns a TypedUsageDownloadInformer.
+func (v *version) UsageDownloads() TypedUsageDownloadInformer {
 	return &usageDownloadInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// Users returns a UserInformer.
-func (v *version) Users() UserInformer {
+// Users returns a TypedUserInformer.
+func (v *version) Users() TypedUserInformer {
 	return &userInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// VirtualClusterInstances returns a VirtualClusterInstanceInformer.
-func (v *version) VirtualClusterInstances() VirtualClusterInstanceInformer {
+// VirtualClusterInstances returns a TypedVirtualClusterInstanceInformer.
+func (v *version) VirtualClusterInstances() TypedVirtualClusterInstanceInformer {
 	return &virtualClusterInstanceInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
 }
 
-// VirtualClusterSchemas returns a VirtualClusterSchemaInformer.
-func (v *version) VirtualClusterSchemas() VirtualClusterSchemaInformer {
+// VirtualClusterSchemas returns a TypedVirtualClusterSchemaInformer.
+func (v *version) VirtualClusterSchemas() TypedVirtualClusterSchemaInformer {
 	return &virtualClusterSchemaInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// VirtualClusterTemplates returns a VirtualClusterTemplateInformer.
-func (v *version) VirtualClusterTemplates() VirtualClusterTemplateInformer {
+// VirtualClusterTemplates returns a TypedVirtualClusterTemplateInformer.
+func (v *version) VirtualClusterTemplates() TypedVirtualClusterTemplateInformer {
 	return &virtualClusterTemplateInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }

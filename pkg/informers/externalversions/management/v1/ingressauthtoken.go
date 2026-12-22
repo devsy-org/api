@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // IngressAuthTokenInformer provides access to a shared informer and lister for
-// IngressAuthTokens.
+// IngressAuthTokens. Prefer using the type-safe variant (see [TypedIngressAuthTokenInformer]).
 type IngressAuthTokenInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.IngressAuthTokenLister
 }
+
+// TypedIngressAuthTokenInformer provides access to a shared informer and lister for
+// IngressAuthTokens, including the type-safe TypedInformer variant.
+// It is a superset of IngressAuthTokenInformer.
+type TypedIngressAuthTokenInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() IngressAuthTokenIndexInformer
+	Lister() managementv1.IngressAuthTokenLister
+}
+
+// IngressAuthTokenIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type IngressAuthTokenIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.IngressAuthToken]
+
+// IngressAuthTokenHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for IngressAuthToken.
+type IngressAuthTokenHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.IngressAuthToken]
+
+// IngressAuthTokenDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for IngressAuthToken.
+type IngressAuthTokenDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.IngressAuthToken]
+
+// IngressAuthTokenFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for IngressAuthToken.
+type IngressAuthTokenFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.IngressAuthToken]
+
+// IngressAuthTokenIndexers is a specialization of [cache.TypedIndexers] for IngressAuthToken.
+type IngressAuthTokenIndexers = cache.TypedIndexers[*apismanagementv1.IngressAuthToken]
+
+// DeletedIngressAuthToken is a specialization of [cache.DeletedObject] for IngressAuthToken.
+type DeletedIngressAuthToken = cache.DeletedObject[*apismanagementv1.IngressAuthToken]
 
 type ingressAuthTokenInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type ingressAuthTokenInformer struct {
 // NewIngressAuthTokenInformer constructs a new informer for IngressAuthToken type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedIngressAuthTokenInformer]).
 func NewIngressAuthTokenInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredIngressAuthTokenInformer(client, resyncPeriod, indexers, nil)
+	return NewIngressAuthTokenInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedIngressAuthTokenInformer constructs a new informer for IngressAuthToken type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedIngressAuthTokenInformer(client versioned.Interface, resyncPeriod time.Duration, indexers IngressAuthTokenIndexers) IngressAuthTokenIndexInformer {
+	return NewTypedIngressAuthTokenInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredIngressAuthTokenInformer constructs a new informer for IngressAuthToken type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredIngressAuthTokenInformer]).
 func NewFilteredIngressAuthTokenInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedIngressAuthTokenInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredIngressAuthTokenInformer constructs a new informer for IngressAuthToken type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredIngressAuthTokenInformer(client versioned.Interface, resyncPeriod time.Duration, indexers IngressAuthTokenIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) IngressAuthTokenIndexInformer {
+	return NewTypedIngressAuthTokenInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewIngressAuthTokenInformerWithOptions constructs a new informer for IngressAuthToken type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedIngressAuthTokenInformerWithOptions]).
+func NewIngressAuthTokenInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedIngressAuthTokenInformerWithOptions(client, options)
+}
+
+// NewTypedIngressAuthTokenInformerWithOptions constructs a new informer for IngressAuthToken type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedIngressAuthTokenInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) IngressAuthTokenIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "ingressauthtokens"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.IngressAuthToken](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().IngressAuthTokens().List(context.Background(), options)
+				return client.ManagementV1().IngressAuthTokens().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().IngressAuthTokens().Watch(context.Background(), options)
+				return client.ManagementV1().IngressAuthTokens().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().IngressAuthTokens().List(ctx, options)
+				return client.ManagementV1().IngressAuthTokens().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().IngressAuthTokens().Watch(ctx, options)
+				return client.ManagementV1().IngressAuthTokens().Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.IngressAuthToken{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *ingressAuthTokenInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredIngressAuthTokenInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedIngressAuthTokenInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *ingressAuthTokenInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.IngressAuthToken{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *ingressAuthTokenInformer) TypedInformer() IngressAuthTokenIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.IngressAuthToken](f.factory.InformerFor(&apismanagementv1.IngressAuthToken{}, f.defaultInformer))
 }
 
 func (f *ingressAuthTokenInformer) Lister() managementv1.IngressAuthTokenLister {
 	return managementv1.NewIngressAuthTokenLister(f.Informer().GetIndexer())
+}
+
+// ToTypedIngressAuthTokenInformer converts an untyped informer into a TypedIngressAuthTokenInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *IngressAuthToken. If that is not the case, calling type-safe methods of the returned
+// TypedIngressAuthTokenInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedIngressAuthTokenInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedIngressAuthTokenInformer(informer IngressAuthTokenInformer) TypedIngressAuthTokenInformer {
+	if informer, ok := informer.(TypedIngressAuthTokenInformer); ok {
+		return informer
+	}
+	return &ingressAuthTokenTypedInformerAdapter{informer}
+}
+
+type ingressAuthTokenTypedInformerAdapter struct {
+	IngressAuthTokenInformer
+}
+
+func (a *ingressAuthTokenTypedInformerAdapter) TypedInformer() IngressAuthTokenIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.IngressAuthToken](a.Informer())
+}
+
+// ToIngressAuthTokenIndexInformer converts an untyped informer into a IngressAuthTokenIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *IngressAuthToken. If that is not the case, calling type-safe methods of the returned
+// IngressAuthTokenIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a IngressAuthTokenIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToIngressAuthTokenIndexInformer(informer cache.SharedIndexInformer) IngressAuthTokenIndexInformer {
+	if informer, ok := informer.(IngressAuthTokenIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.IngressAuthToken](informer)
 }

@@ -118,7 +118,7 @@ func Convert_virtualcluster_HelmReleaseList_To_v1_HelmReleaseList(in *virtualclu
 }
 
 func autoConvert_v1_HelmReleaseSpec_To_virtualcluster_HelmReleaseSpec(in *HelmReleaseSpec, out *virtualcluster.HelmReleaseSpec, s conversion.Scope) error {
-	out.HelmReleaseSpec = in.HelmReleaseSpec
+	*out = *(*virtualcluster.HelmReleaseSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -128,7 +128,7 @@ func Convert_v1_HelmReleaseSpec_To_virtualcluster_HelmReleaseSpec(in *HelmReleas
 }
 
 func autoConvert_virtualcluster_HelmReleaseSpec_To_v1_HelmReleaseSpec(in *virtualcluster.HelmReleaseSpec, out *HelmReleaseSpec, s conversion.Scope) error {
-	out.HelmReleaseSpec = in.HelmReleaseSpec
+	*out = *(*HelmReleaseSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -138,7 +138,7 @@ func Convert_virtualcluster_HelmReleaseSpec_To_v1_HelmReleaseSpec(in *virtualclu
 }
 
 func autoConvert_v1_HelmReleaseStatus_To_virtualcluster_HelmReleaseStatus(in *HelmReleaseStatus, out *virtualcluster.HelmReleaseStatus, s conversion.Scope) error {
-	out.HelmReleaseStatus = in.HelmReleaseStatus
+	*out = *(*virtualcluster.HelmReleaseStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -148,7 +148,7 @@ func Convert_v1_HelmReleaseStatus_To_virtualcluster_HelmReleaseStatus(in *HelmRe
 }
 
 func autoConvert_virtualcluster_HelmReleaseStatus_To_v1_HelmReleaseStatus(in *virtualcluster.HelmReleaseStatus, out *HelmReleaseStatus, s conversion.Scope) error {
-	out.HelmReleaseStatus = in.HelmReleaseStatus
+	*out = *(*HelmReleaseStatus)(unsafe.Pointer(in))
 	return nil
 }
 

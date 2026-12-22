@@ -24,6 +24,7 @@ type DevsyEnvironmentTemplateInterface interface {
 	Create(ctx context.Context, devsyEnvironmentTemplate *storagev1.DevsyEnvironmentTemplate, opts metav1.CreateOptions) (*storagev1.DevsyEnvironmentTemplate, error)
 	Update(ctx context.Context, devsyEnvironmentTemplate *storagev1.DevsyEnvironmentTemplate, opts metav1.UpdateOptions) (*storagev1.DevsyEnvironmentTemplate, error)
 	Delete(ctx context.Context, name string, opts metav1.DeleteOptions) error
+	DeleteWithResult(ctx context.Context, name string, opts metav1.DeleteOptions) (metav1.APIResult, error)
 	DeleteCollection(ctx context.Context, opts metav1.DeleteOptions, listOpts metav1.ListOptions) error
 	Get(ctx context.Context, name string, opts metav1.GetOptions) (*storagev1.DevsyEnvironmentTemplate, error)
 	List(ctx context.Context, opts metav1.ListOptions) (*storagev1.DevsyEnvironmentTemplateList, error)

@@ -24,6 +24,7 @@ type VirtualClusterInstanceInterface interface {
 	Create(ctx context.Context, virtualClusterInstance *managementv1.VirtualClusterInstance, opts metav1.CreateOptions) (*managementv1.VirtualClusterInstance, error)
 	Update(ctx context.Context, virtualClusterInstance *managementv1.VirtualClusterInstance, opts metav1.UpdateOptions) (*managementv1.VirtualClusterInstance, error)
 	Delete(ctx context.Context, name string, opts metav1.DeleteOptions) error
+	DeleteWithResult(ctx context.Context, name string, opts metav1.DeleteOptions) (metav1.APIResult, error)
 	DeleteCollection(ctx context.Context, opts metav1.DeleteOptions, listOpts metav1.ListOptions) error
 	Get(ctx context.Context, name string, opts metav1.GetOptions) (*managementv1.VirtualClusterInstance, error)
 	List(ctx context.Context, opts metav1.ListOptions) (*managementv1.VirtualClusterInstanceList, error)

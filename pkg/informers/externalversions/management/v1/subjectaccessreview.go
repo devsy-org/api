@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // SubjectAccessReviewInformer provides access to a shared informer and lister for
-// SubjectAccessReviews.
+// SubjectAccessReviews. Prefer using the type-safe variant (see [TypedSubjectAccessReviewInformer]).
 type SubjectAccessReviewInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.SubjectAccessReviewLister
 }
+
+// TypedSubjectAccessReviewInformer provides access to a shared informer and lister for
+// SubjectAccessReviews, including the type-safe TypedInformer variant.
+// It is a superset of SubjectAccessReviewInformer.
+type TypedSubjectAccessReviewInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() SubjectAccessReviewIndexInformer
+	Lister() managementv1.SubjectAccessReviewLister
+}
+
+// SubjectAccessReviewIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type SubjectAccessReviewIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.SubjectAccessReview]
+
+// SubjectAccessReviewHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for SubjectAccessReview.
+type SubjectAccessReviewHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.SubjectAccessReview]
+
+// SubjectAccessReviewDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for SubjectAccessReview.
+type SubjectAccessReviewDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.SubjectAccessReview]
+
+// SubjectAccessReviewFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for SubjectAccessReview.
+type SubjectAccessReviewFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.SubjectAccessReview]
+
+// SubjectAccessReviewIndexers is a specialization of [cache.TypedIndexers] for SubjectAccessReview.
+type SubjectAccessReviewIndexers = cache.TypedIndexers[*apismanagementv1.SubjectAccessReview]
+
+// DeletedSubjectAccessReview is a specialization of [cache.DeletedObject] for SubjectAccessReview.
+type DeletedSubjectAccessReview = cache.DeletedObject[*apismanagementv1.SubjectAccessReview]
 
 type subjectAccessReviewInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type subjectAccessReviewInformer struct {
 // NewSubjectAccessReviewInformer constructs a new informer for SubjectAccessReview type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedSubjectAccessReviewInformer]).
 func NewSubjectAccessReviewInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredSubjectAccessReviewInformer(client, resyncPeriod, indexers, nil)
+	return NewSubjectAccessReviewInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedSubjectAccessReviewInformer constructs a new informer for SubjectAccessReview type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedSubjectAccessReviewInformer(client versioned.Interface, resyncPeriod time.Duration, indexers SubjectAccessReviewIndexers) SubjectAccessReviewIndexInformer {
+	return NewTypedSubjectAccessReviewInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredSubjectAccessReviewInformer constructs a new informer for SubjectAccessReview type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredSubjectAccessReviewInformer]).
 func NewFilteredSubjectAccessReviewInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedSubjectAccessReviewInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredSubjectAccessReviewInformer constructs a new informer for SubjectAccessReview type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredSubjectAccessReviewInformer(client versioned.Interface, resyncPeriod time.Duration, indexers SubjectAccessReviewIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) SubjectAccessReviewIndexInformer {
+	return NewTypedSubjectAccessReviewInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewSubjectAccessReviewInformerWithOptions constructs a new informer for SubjectAccessReview type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedSubjectAccessReviewInformerWithOptions]).
+func NewSubjectAccessReviewInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedSubjectAccessReviewInformerWithOptions(client, options)
+}
+
+// NewTypedSubjectAccessReviewInformerWithOptions constructs a new informer for SubjectAccessReview type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedSubjectAccessReviewInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) SubjectAccessReviewIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "subjectaccessreviews"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.SubjectAccessReview](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().SubjectAccessReviews().List(context.Background(), options)
+				return client.ManagementV1().SubjectAccessReviews().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().SubjectAccessReviews().Watch(context.Background(), options)
+				return client.ManagementV1().SubjectAccessReviews().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().SubjectAccessReviews().List(ctx, options)
+				return client.ManagementV1().SubjectAccessReviews().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().SubjectAccessReviews().Watch(ctx, options)
+				return client.ManagementV1().SubjectAccessReviews().Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.SubjectAccessReview{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *subjectAccessReviewInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredSubjectAccessReviewInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedSubjectAccessReviewInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *subjectAccessReviewInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.SubjectAccessReview{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *subjectAccessReviewInformer) TypedInformer() SubjectAccessReviewIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.SubjectAccessReview](f.factory.InformerFor(&apismanagementv1.SubjectAccessReview{}, f.defaultInformer))
 }
 
 func (f *subjectAccessReviewInformer) Lister() managementv1.SubjectAccessReviewLister {
 	return managementv1.NewSubjectAccessReviewLister(f.Informer().GetIndexer())
+}
+
+// ToTypedSubjectAccessReviewInformer converts an untyped informer into a TypedSubjectAccessReviewInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *SubjectAccessReview. If that is not the case, calling type-safe methods of the returned
+// TypedSubjectAccessReviewInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedSubjectAccessReviewInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedSubjectAccessReviewInformer(informer SubjectAccessReviewInformer) TypedSubjectAccessReviewInformer {
+	if informer, ok := informer.(TypedSubjectAccessReviewInformer); ok {
+		return informer
+	}
+	return &subjectAccessReviewTypedInformerAdapter{informer}
+}
+
+type subjectAccessReviewTypedInformerAdapter struct {
+	SubjectAccessReviewInformer
+}
+
+func (a *subjectAccessReviewTypedInformerAdapter) TypedInformer() SubjectAccessReviewIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.SubjectAccessReview](a.Informer())
+}
+
+// ToSubjectAccessReviewIndexInformer converts an untyped informer into a SubjectAccessReviewIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *SubjectAccessReview. If that is not the case, calling type-safe methods of the returned
+// SubjectAccessReviewIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a SubjectAccessReviewIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToSubjectAccessReviewIndexInformer(informer cache.SharedIndexInformer) SubjectAccessReviewIndexInformer {
+	if informer, ok := informer.(SubjectAccessReviewIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.SubjectAccessReview](informer)
 }

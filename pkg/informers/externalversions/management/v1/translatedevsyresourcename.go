@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // TranslateDevsyResourceNameInformer provides access to a shared informer and lister for
-// TranslateDevsyResourceNames.
+// TranslateDevsyResourceNames. Prefer using the type-safe variant (see [TypedTranslateDevsyResourceNameInformer]).
 type TranslateDevsyResourceNameInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.TranslateDevsyResourceNameLister
 }
+
+// TypedTranslateDevsyResourceNameInformer provides access to a shared informer and lister for
+// TranslateDevsyResourceNames, including the type-safe TypedInformer variant.
+// It is a superset of TranslateDevsyResourceNameInformer.
+type TypedTranslateDevsyResourceNameInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() TranslateDevsyResourceNameIndexInformer
+	Lister() managementv1.TranslateDevsyResourceNameLister
+}
+
+// TranslateDevsyResourceNameIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type TranslateDevsyResourceNameIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.TranslateDevsyResourceName]
+
+// TranslateDevsyResourceNameHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for TranslateDevsyResourceName.
+type TranslateDevsyResourceNameHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.TranslateDevsyResourceName]
+
+// TranslateDevsyResourceNameDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for TranslateDevsyResourceName.
+type TranslateDevsyResourceNameDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.TranslateDevsyResourceName]
+
+// TranslateDevsyResourceNameFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for TranslateDevsyResourceName.
+type TranslateDevsyResourceNameFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.TranslateDevsyResourceName]
+
+// TranslateDevsyResourceNameIndexers is a specialization of [cache.TypedIndexers] for TranslateDevsyResourceName.
+type TranslateDevsyResourceNameIndexers = cache.TypedIndexers[*apismanagementv1.TranslateDevsyResourceName]
+
+// DeletedTranslateDevsyResourceName is a specialization of [cache.DeletedObject] for TranslateDevsyResourceName.
+type DeletedTranslateDevsyResourceName = cache.DeletedObject[*apismanagementv1.TranslateDevsyResourceName]
 
 type translateDevsyResourceNameInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type translateDevsyResourceNameInformer struct {
 // NewTranslateDevsyResourceNameInformer constructs a new informer for TranslateDevsyResourceName type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedTranslateDevsyResourceNameInformer]).
 func NewTranslateDevsyResourceNameInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredTranslateDevsyResourceNameInformer(client, resyncPeriod, indexers, nil)
+	return NewTranslateDevsyResourceNameInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedTranslateDevsyResourceNameInformer constructs a new informer for TranslateDevsyResourceName type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedTranslateDevsyResourceNameInformer(client versioned.Interface, resyncPeriod time.Duration, indexers TranslateDevsyResourceNameIndexers) TranslateDevsyResourceNameIndexInformer {
+	return NewTypedTranslateDevsyResourceNameInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredTranslateDevsyResourceNameInformer constructs a new informer for TranslateDevsyResourceName type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredTranslateDevsyResourceNameInformer]).
 func NewFilteredTranslateDevsyResourceNameInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedTranslateDevsyResourceNameInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredTranslateDevsyResourceNameInformer constructs a new informer for TranslateDevsyResourceName type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredTranslateDevsyResourceNameInformer(client versioned.Interface, resyncPeriod time.Duration, indexers TranslateDevsyResourceNameIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) TranslateDevsyResourceNameIndexInformer {
+	return NewTypedTranslateDevsyResourceNameInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewTranslateDevsyResourceNameInformerWithOptions constructs a new informer for TranslateDevsyResourceName type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedTranslateDevsyResourceNameInformerWithOptions]).
+func NewTranslateDevsyResourceNameInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedTranslateDevsyResourceNameInformerWithOptions(client, options)
+}
+
+// NewTypedTranslateDevsyResourceNameInformerWithOptions constructs a new informer for TranslateDevsyResourceName type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedTranslateDevsyResourceNameInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) TranslateDevsyResourceNameIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "translatedevsyresourcenames"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.TranslateDevsyResourceName](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().TranslateDevsyResourceNames().List(context.Background(), options)
+				return client.ManagementV1().TranslateDevsyResourceNames().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().TranslateDevsyResourceNames().Watch(context.Background(), options)
+				return client.ManagementV1().TranslateDevsyResourceNames().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().TranslateDevsyResourceNames().List(ctx, options)
+				return client.ManagementV1().TranslateDevsyResourceNames().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().TranslateDevsyResourceNames().Watch(ctx, options)
+				return client.ManagementV1().TranslateDevsyResourceNames().Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.TranslateDevsyResourceName{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *translateDevsyResourceNameInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredTranslateDevsyResourceNameInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedTranslateDevsyResourceNameInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *translateDevsyResourceNameInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.TranslateDevsyResourceName{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *translateDevsyResourceNameInformer) TypedInformer() TranslateDevsyResourceNameIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.TranslateDevsyResourceName](f.factory.InformerFor(&apismanagementv1.TranslateDevsyResourceName{}, f.defaultInformer))
 }
 
 func (f *translateDevsyResourceNameInformer) Lister() managementv1.TranslateDevsyResourceNameLister {
 	return managementv1.NewTranslateDevsyResourceNameLister(f.Informer().GetIndexer())
+}
+
+// ToTypedTranslateDevsyResourceNameInformer converts an untyped informer into a TypedTranslateDevsyResourceNameInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *TranslateDevsyResourceName. If that is not the case, calling type-safe methods of the returned
+// TypedTranslateDevsyResourceNameInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedTranslateDevsyResourceNameInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedTranslateDevsyResourceNameInformer(informer TranslateDevsyResourceNameInformer) TypedTranslateDevsyResourceNameInformer {
+	if informer, ok := informer.(TypedTranslateDevsyResourceNameInformer); ok {
+		return informer
+	}
+	return &translateDevsyResourceNameTypedInformerAdapter{informer}
+}
+
+type translateDevsyResourceNameTypedInformerAdapter struct {
+	TranslateDevsyResourceNameInformer
+}
+
+func (a *translateDevsyResourceNameTypedInformerAdapter) TypedInformer() TranslateDevsyResourceNameIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.TranslateDevsyResourceName](a.Informer())
+}
+
+// ToTranslateDevsyResourceNameIndexInformer converts an untyped informer into a TranslateDevsyResourceNameIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *TranslateDevsyResourceName. If that is not the case, calling type-safe methods of the returned
+// TranslateDevsyResourceNameIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a TranslateDevsyResourceNameIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTranslateDevsyResourceNameIndexInformer(informer cache.SharedIndexInformer) TranslateDevsyResourceNameIndexInformer {
+	if informer, ok := informer.(TranslateDevsyResourceNameIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.TranslateDevsyResourceName](informer)
 }

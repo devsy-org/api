@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // NodeTypeInformer provides access to a shared informer and lister for
-// NodeTypes.
+// NodeTypes. Prefer using the type-safe variant (see [TypedNodeTypeInformer]).
 type NodeTypeInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.NodeTypeLister
 }
+
+// TypedNodeTypeInformer provides access to a shared informer and lister for
+// NodeTypes, including the type-safe TypedInformer variant.
+// It is a superset of NodeTypeInformer.
+type TypedNodeTypeInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() NodeTypeIndexInformer
+	Lister() managementv1.NodeTypeLister
+}
+
+// NodeTypeIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type NodeTypeIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.NodeType]
+
+// NodeTypeHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for NodeType.
+type NodeTypeHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.NodeType]
+
+// NodeTypeDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for NodeType.
+type NodeTypeDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.NodeType]
+
+// NodeTypeFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for NodeType.
+type NodeTypeFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.NodeType]
+
+// NodeTypeIndexers is a specialization of [cache.TypedIndexers] for NodeType.
+type NodeTypeIndexers = cache.TypedIndexers[*apismanagementv1.NodeType]
+
+// DeletedNodeType is a specialization of [cache.DeletedObject] for NodeType.
+type DeletedNodeType = cache.DeletedObject[*apismanagementv1.NodeType]
 
 type nodeTypeInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type nodeTypeInformer struct {
 // NewNodeTypeInformer constructs a new informer for NodeType type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedNodeTypeInformer]).
 func NewNodeTypeInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredNodeTypeInformer(client, resyncPeriod, indexers, nil)
+	return NewNodeTypeInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedNodeTypeInformer constructs a new informer for NodeType type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedNodeTypeInformer(client versioned.Interface, resyncPeriod time.Duration, indexers NodeTypeIndexers) NodeTypeIndexInformer {
+	return NewTypedNodeTypeInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredNodeTypeInformer constructs a new informer for NodeType type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredNodeTypeInformer]).
 func NewFilteredNodeTypeInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedNodeTypeInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredNodeTypeInformer constructs a new informer for NodeType type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredNodeTypeInformer(client versioned.Interface, resyncPeriod time.Duration, indexers NodeTypeIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) NodeTypeIndexInformer {
+	return NewTypedNodeTypeInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewNodeTypeInformerWithOptions constructs a new informer for NodeType type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedNodeTypeInformerWithOptions]).
+func NewNodeTypeInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedNodeTypeInformerWithOptions(client, options)
+}
+
+// NewTypedNodeTypeInformerWithOptions constructs a new informer for NodeType type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedNodeTypeInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) NodeTypeIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "nodetypes"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.NodeType](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().NodeTypes().List(context.Background(), options)
+				return client.ManagementV1().NodeTypes().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().NodeTypes().Watch(context.Background(), options)
+				return client.ManagementV1().NodeTypes().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().NodeTypes().List(ctx, options)
+				return client.ManagementV1().NodeTypes().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().NodeTypes().Watch(ctx, options)
+				return client.ManagementV1().NodeTypes().Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.NodeType{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *nodeTypeInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredNodeTypeInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedNodeTypeInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *nodeTypeInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.NodeType{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *nodeTypeInformer) TypedInformer() NodeTypeIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.NodeType](f.factory.InformerFor(&apismanagementv1.NodeType{}, f.defaultInformer))
 }
 
 func (f *nodeTypeInformer) Lister() managementv1.NodeTypeLister {
 	return managementv1.NewNodeTypeLister(f.Informer().GetIndexer())
+}
+
+// ToTypedNodeTypeInformer converts an untyped informer into a TypedNodeTypeInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *NodeType. If that is not the case, calling type-safe methods of the returned
+// TypedNodeTypeInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedNodeTypeInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedNodeTypeInformer(informer NodeTypeInformer) TypedNodeTypeInformer {
+	if informer, ok := informer.(TypedNodeTypeInformer); ok {
+		return informer
+	}
+	return &nodeTypeTypedInformerAdapter{informer}
+}
+
+type nodeTypeTypedInformerAdapter struct {
+	NodeTypeInformer
+}
+
+func (a *nodeTypeTypedInformerAdapter) TypedInformer() NodeTypeIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.NodeType](a.Informer())
+}
+
+// ToNodeTypeIndexInformer converts an untyped informer into a NodeTypeIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *NodeType. If that is not the case, calling type-safe methods of the returned
+// NodeTypeIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a NodeTypeIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToNodeTypeIndexInformer(informer cache.SharedIndexInformer) NodeTypeIndexInformer {
+	if informer, ok := informer.(NodeTypeIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.NodeType](informer)
 }

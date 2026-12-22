@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // ResetAccessKeyInformer provides access to a shared informer and lister for
-// ResetAccessKeys.
+// ResetAccessKeys. Prefer using the type-safe variant (see [TypedResetAccessKeyInformer]).
 type ResetAccessKeyInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.ResetAccessKeyLister
 }
+
+// TypedResetAccessKeyInformer provides access to a shared informer and lister for
+// ResetAccessKeys, including the type-safe TypedInformer variant.
+// It is a superset of ResetAccessKeyInformer.
+type TypedResetAccessKeyInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() ResetAccessKeyIndexInformer
+	Lister() managementv1.ResetAccessKeyLister
+}
+
+// ResetAccessKeyIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type ResetAccessKeyIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.ResetAccessKey]
+
+// ResetAccessKeyHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for ResetAccessKey.
+type ResetAccessKeyHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.ResetAccessKey]
+
+// ResetAccessKeyDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for ResetAccessKey.
+type ResetAccessKeyDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.ResetAccessKey]
+
+// ResetAccessKeyFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for ResetAccessKey.
+type ResetAccessKeyFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.ResetAccessKey]
+
+// ResetAccessKeyIndexers is a specialization of [cache.TypedIndexers] for ResetAccessKey.
+type ResetAccessKeyIndexers = cache.TypedIndexers[*apismanagementv1.ResetAccessKey]
+
+// DeletedResetAccessKey is a specialization of [cache.DeletedObject] for ResetAccessKey.
+type DeletedResetAccessKey = cache.DeletedObject[*apismanagementv1.ResetAccessKey]
 
 type resetAccessKeyInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type resetAccessKeyInformer struct {
 // NewResetAccessKeyInformer constructs a new informer for ResetAccessKey type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedResetAccessKeyInformer]).
 func NewResetAccessKeyInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredResetAccessKeyInformer(client, resyncPeriod, indexers, nil)
+	return NewResetAccessKeyInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedResetAccessKeyInformer constructs a new informer for ResetAccessKey type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedResetAccessKeyInformer(client versioned.Interface, resyncPeriod time.Duration, indexers ResetAccessKeyIndexers) ResetAccessKeyIndexInformer {
+	return NewTypedResetAccessKeyInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredResetAccessKeyInformer constructs a new informer for ResetAccessKey type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredResetAccessKeyInformer]).
 func NewFilteredResetAccessKeyInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedResetAccessKeyInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredResetAccessKeyInformer constructs a new informer for ResetAccessKey type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredResetAccessKeyInformer(client versioned.Interface, resyncPeriod time.Duration, indexers ResetAccessKeyIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) ResetAccessKeyIndexInformer {
+	return NewTypedResetAccessKeyInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewResetAccessKeyInformerWithOptions constructs a new informer for ResetAccessKey type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedResetAccessKeyInformerWithOptions]).
+func NewResetAccessKeyInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedResetAccessKeyInformerWithOptions(client, options)
+}
+
+// NewTypedResetAccessKeyInformerWithOptions constructs a new informer for ResetAccessKey type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedResetAccessKeyInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) ResetAccessKeyIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "resetaccesskeys"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.ResetAccessKey](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().ResetAccessKeys().List(context.Background(), options)
+				return client.ManagementV1().ResetAccessKeys().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().ResetAccessKeys().Watch(context.Background(), options)
+				return client.ManagementV1().ResetAccessKeys().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().ResetAccessKeys().List(ctx, options)
+				return client.ManagementV1().ResetAccessKeys().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().ResetAccessKeys().Watch(ctx, options)
+				return client.ManagementV1().ResetAccessKeys().Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.ResetAccessKey{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *resetAccessKeyInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredResetAccessKeyInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedResetAccessKeyInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *resetAccessKeyInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.ResetAccessKey{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *resetAccessKeyInformer) TypedInformer() ResetAccessKeyIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.ResetAccessKey](f.factory.InformerFor(&apismanagementv1.ResetAccessKey{}, f.defaultInformer))
 }
 
 func (f *resetAccessKeyInformer) Lister() managementv1.ResetAccessKeyLister {
 	return managementv1.NewResetAccessKeyLister(f.Informer().GetIndexer())
+}
+
+// ToTypedResetAccessKeyInformer converts an untyped informer into a TypedResetAccessKeyInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *ResetAccessKey. If that is not the case, calling type-safe methods of the returned
+// TypedResetAccessKeyInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedResetAccessKeyInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedResetAccessKeyInformer(informer ResetAccessKeyInformer) TypedResetAccessKeyInformer {
+	if informer, ok := informer.(TypedResetAccessKeyInformer); ok {
+		return informer
+	}
+	return &resetAccessKeyTypedInformerAdapter{informer}
+}
+
+type resetAccessKeyTypedInformerAdapter struct {
+	ResetAccessKeyInformer
+}
+
+func (a *resetAccessKeyTypedInformerAdapter) TypedInformer() ResetAccessKeyIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.ResetAccessKey](a.Informer())
+}
+
+// ToResetAccessKeyIndexInformer converts an untyped informer into a ResetAccessKeyIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *ResetAccessKey. If that is not the case, calling type-safe methods of the returned
+// ResetAccessKeyIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a ResetAccessKeyIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToResetAccessKeyIndexInformer(informer cache.SharedIndexInformer) ResetAccessKeyIndexInformer {
+	if informer, ok := informer.(ResetAccessKeyIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.ResetAccessKey](informer)
 }

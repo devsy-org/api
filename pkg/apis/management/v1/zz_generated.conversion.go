@@ -9,15 +9,9 @@ import (
 	url "net/url"
 	unsafe "unsafe"
 
-	licenseapi "github.com/devsy-org/admin-apis/pkg/licenseapi"
-	clusterv1 "github.com/devsy-org/agentapi/pkg/apis/devsy/cluster/v1"
-	devsystoragev1 "github.com/devsy-org/agentapi/pkg/apis/devsy/storage/v1"
-	auditv1 "github.com/devsy-org/api/pkg/apis/audit/v1"
 	management "github.com/devsy-org/api/pkg/apis/management"
 	storagev1 "github.com/devsy-org/api/pkg/apis/storage/v1"
-	uiv1 "github.com/devsy-org/api/pkg/apis/ui/v1"
 	corev1 "k8s.io/api/core/v1"
-	rbacv1 "k8s.io/api/rbac/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	conversion "k8s.io/apimachinery/pkg/conversion"
 	runtime "k8s.io/apimachinery/pkg/runtime"
@@ -3769,7 +3763,7 @@ func RegisterConversions(s *runtime.Scheme) error {
 }
 
 func autoConvert_v1_AgentAnalyticsSpec_To_management_AgentAnalyticsSpec(in *AgentAnalyticsSpec, out *management.AgentAnalyticsSpec, s conversion.Scope) error {
-	out.AnalyticsEndpoint = in.AnalyticsEndpoint
+	*out = *(*management.AgentAnalyticsSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -3779,7 +3773,7 @@ func Convert_v1_AgentAnalyticsSpec_To_management_AgentAnalyticsSpec(in *AgentAna
 }
 
 func autoConvert_management_AgentAnalyticsSpec_To_v1_AgentAnalyticsSpec(in *management.AgentAnalyticsSpec, out *AgentAnalyticsSpec, s conversion.Scope) error {
-	out.AnalyticsEndpoint = in.AnalyticsEndpoint
+	*out = *(*AgentAnalyticsSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -3789,17 +3783,7 @@ func Convert_management_AgentAnalyticsSpec_To_v1_AgentAnalyticsSpec(in *manageme
 }
 
 func autoConvert_v1_AgentAuditConfig_To_management_AgentAuditConfig(in *AgentAuditConfig, out *management.AgentAuditConfig, s conversion.Scope) error {
-	out.Enabled = in.Enabled
-	out.DisableAgentSyncBack = in.DisableAgentSyncBack
-	out.Level = in.Level
-	if err := Convert_v1_AuditPolicy_To_management_AuditPolicy(&in.Policy, &out.Policy, s); err != nil {
-		return err
-	}
-	out.Path = in.Path
-	out.MaxAge = in.MaxAge
-	out.MaxBackups = in.MaxBackups
-	out.MaxSize = in.MaxSize
-	out.Compress = in.Compress
+	*out = *(*management.AgentAuditConfig)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -3809,17 +3793,7 @@ func Convert_v1_AgentAuditConfig_To_management_AgentAuditConfig(in *AgentAuditCo
 }
 
 func autoConvert_management_AgentAuditConfig_To_v1_AgentAuditConfig(in *management.AgentAuditConfig, out *AgentAuditConfig, s conversion.Scope) error {
-	out.Enabled = in.Enabled
-	out.DisableAgentSyncBack = in.DisableAgentSyncBack
-	out.Level = in.Level
-	if err := Convert_management_AuditPolicy_To_v1_AuditPolicy(&in.Policy, &out.Policy, s); err != nil {
-		return err
-	}
-	out.Path = in.Path
-	out.MaxAge = in.MaxAge
-	out.MaxBackups = in.MaxBackups
-	out.MaxSize = in.MaxSize
-	out.Compress = in.Compress
+	*out = *(*AgentAuditConfig)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -3883,7 +3857,7 @@ func Convert_management_AgentAuditEventList_To_v1_AgentAuditEventList(in *manage
 }
 
 func autoConvert_v1_AgentAuditEventSpec_To_management_AgentAuditEventSpec(in *AgentAuditEventSpec, out *management.AgentAuditEventSpec, s conversion.Scope) error {
-	out.Events = *(*[]*auditv1.Event)(unsafe.Pointer(&in.Events))
+	*out = *(*management.AgentAuditEventSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -3893,7 +3867,7 @@ func Convert_v1_AgentAuditEventSpec_To_management_AgentAuditEventSpec(in *AgentA
 }
 
 func autoConvert_management_AgentAuditEventSpec_To_v1_AgentAuditEventSpec(in *management.AgentAuditEventSpec, out *AgentAuditEventSpec, s conversion.Scope) error {
-	out.Events = *(*[]*auditv1.Event)(unsafe.Pointer(&in.Events))
+	*out = *(*AgentAuditEventSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -3903,6 +3877,7 @@ func Convert_management_AgentAuditEventSpec_To_v1_AgentAuditEventSpec(in *manage
 }
 
 func autoConvert_v1_AgentAuditEventStatus_To_management_AgentAuditEventStatus(in *AgentAuditEventStatus, out *management.AgentAuditEventStatus, s conversion.Scope) error {
+	*out = *(*management.AgentAuditEventStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -3912,6 +3887,7 @@ func Convert_v1_AgentAuditEventStatus_To_management_AgentAuditEventStatus(in *Ag
 }
 
 func autoConvert_management_AgentAuditEventStatus_To_v1_AgentAuditEventStatus(in *management.AgentAuditEventStatus, out *AgentAuditEventStatus, s conversion.Scope) error {
+	*out = *(*AgentAuditEventStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -3921,10 +3897,7 @@ func Convert_management_AgentAuditEventStatus_To_v1_AgentAuditEventStatus(in *ma
 }
 
 func autoConvert_v1_AgentCostControlConfig_To_management_AgentCostControlConfig(in *AgentCostControlConfig, out *management.AgentCostControlConfig, s conversion.Scope) error {
-	out.Enabled = (*bool)(unsafe.Pointer(in.Enabled))
-	if err := Convert_v1_CostControlClusterConfig_To_management_CostControlClusterConfig(&in.CostControlClusterConfig, &out.CostControlClusterConfig, s); err != nil {
-		return err
-	}
+	*out = *(*management.AgentCostControlConfig)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -3934,10 +3907,7 @@ func Convert_v1_AgentCostControlConfig_To_management_AgentCostControlConfig(in *
 }
 
 func autoConvert_management_AgentCostControlConfig_To_v1_AgentCostControlConfig(in *management.AgentCostControlConfig, out *AgentCostControlConfig, s conversion.Scope) error {
-	out.Enabled = (*bool)(unsafe.Pointer(in.Enabled))
-	if err := Convert_management_CostControlClusterConfig_To_v1_CostControlClusterConfig(&in.CostControlClusterConfig, &out.CostControlClusterConfig, s); err != nil {
-		return err
-	}
+	*out = *(*AgentCostControlConfig)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4001,6 +3971,7 @@ func Convert_management_AnnouncementList_To_v1_AnnouncementList(in *management.A
 }
 
 func autoConvert_v1_AnnouncementSpec_To_management_AnnouncementSpec(in *AnnouncementSpec, out *management.AnnouncementSpec, s conversion.Scope) error {
+	*out = *(*management.AnnouncementSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4010,6 +3981,7 @@ func Convert_v1_AnnouncementSpec_To_management_AnnouncementSpec(in *Announcement
 }
 
 func autoConvert_management_AnnouncementSpec_To_v1_AnnouncementSpec(in *management.AnnouncementSpec, out *AnnouncementSpec, s conversion.Scope) error {
+	*out = *(*AnnouncementSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4019,7 +3991,7 @@ func Convert_management_AnnouncementSpec_To_v1_AnnouncementSpec(in *management.A
 }
 
 func autoConvert_v1_AnnouncementStatus_To_management_AnnouncementStatus(in *AnnouncementStatus, out *management.AnnouncementStatus, s conversion.Scope) error {
-	out.Announcement = in.Announcement
+	*out = *(*management.AnnouncementStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4029,7 +4001,7 @@ func Convert_v1_AnnouncementStatus_To_management_AnnouncementStatus(in *Announce
 }
 
 func autoConvert_management_AnnouncementStatus_To_v1_AnnouncementStatus(in *management.AnnouncementStatus, out *AnnouncementStatus, s conversion.Scope) error {
-	out.Announcement = in.Announcement
+	*out = *(*AnnouncementStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4137,7 +4109,7 @@ func Convert_management_AppList_To_v1_AppList(in *management.AppList, out *AppLi
 }
 
 func autoConvert_v1_AppSpec_To_management_AppSpec(in *AppSpec, out *management.AppSpec, s conversion.Scope) error {
-	out.AppSpec = in.AppSpec
+	*out = *(*management.AppSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4147,7 +4119,7 @@ func Convert_v1_AppSpec_To_management_AppSpec(in *AppSpec, out *management.AppSp
 }
 
 func autoConvert_management_AppSpec_To_v1_AppSpec(in *management.AppSpec, out *AppSpec, s conversion.Scope) error {
-	out.AppSpec = in.AppSpec
+	*out = *(*AppSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4157,7 +4129,7 @@ func Convert_management_AppSpec_To_v1_AppSpec(in *management.AppSpec, out *AppSp
 }
 
 func autoConvert_v1_AppStatus_To_management_AppStatus(in *AppStatus, out *management.AppStatus, s conversion.Scope) error {
-	out.AppStatus = in.AppStatus
+	*out = *(*management.AppStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4167,7 +4139,7 @@ func Convert_v1_AppStatus_To_management_AppStatus(in *AppStatus, out *management
 }
 
 func autoConvert_management_AppStatus_To_v1_AppStatus(in *management.AppStatus, out *AppStatus, s conversion.Scope) error {
-	out.AppStatus = in.AppStatus
+	*out = *(*AppStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4177,9 +4149,7 @@ func Convert_management_AppStatus_To_v1_AppStatus(in *management.AppStatus, out 
 }
 
 func autoConvert_v1_Apps_To_management_Apps(in *Apps, out *management.Apps, s conversion.Scope) error {
-	out.NoDefault = in.NoDefault
-	out.Repositories = *(*[]storagev1.HelmChartRepository)(unsafe.Pointer(&in.Repositories))
-	out.PredefinedApps = *(*[]management.PredefinedApp)(unsafe.Pointer(&in.PredefinedApps))
+	*out = *(*management.Apps)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4189,9 +4159,7 @@ func Convert_v1_Apps_To_management_Apps(in *Apps, out *management.Apps, s conver
 }
 
 func autoConvert_management_Apps_To_v1_Apps(in *management.Apps, out *Apps, s conversion.Scope) error {
-	out.NoDefault = in.NoDefault
-	out.Repositories = *(*[]storagev1.HelmChartRepository)(unsafe.Pointer(&in.Repositories))
-	out.PredefinedApps = *(*[]PredefinedApp)(unsafe.Pointer(&in.PredefinedApps))
+	*out = *(*Apps)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4201,11 +4169,7 @@ func Convert_management_Apps_To_v1_Apps(in *management.Apps, out *Apps, s conver
 }
 
 func autoConvert_v1_AssignedVia_To_management_AssignedVia(in *AssignedVia, out *management.AssignedVia, s conversion.Scope) error {
-	if err := Convert_v1_ObjectName_To_management_ObjectName(&in.ObjectName, &out.ObjectName, s); err != nil {
-		return err
-	}
-	out.Kind = in.Kind
-	out.Owner = in.Owner
+	*out = *(*management.AssignedVia)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4215,11 +4179,7 @@ func Convert_v1_AssignedVia_To_management_AssignedVia(in *AssignedVia, out *mana
 }
 
 func autoConvert_management_AssignedVia_To_v1_AssignedVia(in *management.AssignedVia, out *AssignedVia, s conversion.Scope) error {
-	if err := Convert_management_ObjectName_To_v1_ObjectName(&in.ObjectName, &out.ObjectName, s); err != nil {
-		return err
-	}
-	out.Kind = in.Kind
-	out.Owner = in.Owner
+	*out = *(*AssignedVia)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4229,19 +4189,7 @@ func Convert_management_AssignedVia_To_v1_AssignedVia(in *management.AssignedVia
 }
 
 func autoConvert_v1_Audit_To_management_Audit(in *Audit, out *management.Audit, s conversion.Scope) error {
-	out.Enabled = in.Enabled
-	out.DisableAgentSyncBack = in.DisableAgentSyncBack
-	out.Level = in.Level
-	if err := Convert_v1_AuditPolicy_To_management_AuditPolicy(&in.Policy, &out.Policy, s); err != nil {
-		return err
-	}
-	out.DataStoreEndpoint = in.DataStoreEndpoint
-	out.DataStoreMaxAge = (*int)(unsafe.Pointer(in.DataStoreMaxAge))
-	out.Path = in.Path
-	out.MaxAge = in.MaxAge
-	out.MaxBackups = in.MaxBackups
-	out.MaxSize = in.MaxSize
-	out.Compress = in.Compress
+	*out = *(*management.Audit)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4251,19 +4199,7 @@ func Convert_v1_Audit_To_management_Audit(in *Audit, out *management.Audit, s co
 }
 
 func autoConvert_management_Audit_To_v1_Audit(in *management.Audit, out *Audit, s conversion.Scope) error {
-	out.Enabled = in.Enabled
-	out.DisableAgentSyncBack = in.DisableAgentSyncBack
-	out.Level = in.Level
-	if err := Convert_management_AuditPolicy_To_v1_AuditPolicy(&in.Policy, &out.Policy, s); err != nil {
-		return err
-	}
-	out.DataStoreEndpoint = in.DataStoreEndpoint
-	out.DataStoreMaxAge = (*int)(unsafe.Pointer(in.DataStoreMaxAge))
-	out.Path = in.Path
-	out.MaxAge = in.MaxAge
-	out.MaxBackups = in.MaxBackups
-	out.MaxSize = in.MaxSize
-	out.Compress = in.Compress
+	*out = *(*Audit)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4273,8 +4209,7 @@ func Convert_management_Audit_To_v1_Audit(in *management.Audit, out *Audit, s co
 }
 
 func autoConvert_v1_AuditPolicy_To_management_AuditPolicy(in *AuditPolicy, out *management.AuditPolicy, s conversion.Scope) error {
-	out.Rules = *(*[]management.AuditPolicyRule)(unsafe.Pointer(&in.Rules))
-	out.OmitStages = *(*[]auditv1.Stage)(unsafe.Pointer(&in.OmitStages))
+	*out = *(*management.AuditPolicy)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4284,8 +4219,7 @@ func Convert_v1_AuditPolicy_To_management_AuditPolicy(in *AuditPolicy, out *mana
 }
 
 func autoConvert_management_AuditPolicy_To_v1_AuditPolicy(in *management.AuditPolicy, out *AuditPolicy, s conversion.Scope) error {
-	out.Rules = *(*[]AuditPolicyRule)(unsafe.Pointer(&in.Rules))
-	out.OmitStages = *(*[]auditv1.Stage)(unsafe.Pointer(&in.OmitStages))
+	*out = *(*AuditPolicy)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4295,16 +4229,7 @@ func Convert_management_AuditPolicy_To_v1_AuditPolicy(in *management.AuditPolicy
 }
 
 func autoConvert_v1_AuditPolicyRule_To_management_AuditPolicyRule(in *AuditPolicyRule, out *management.AuditPolicyRule, s conversion.Scope) error {
-	out.Level = auditv1.Level(in.Level)
-	out.Users = *(*[]string)(unsafe.Pointer(&in.Users))
-	out.UserGroups = *(*[]string)(unsafe.Pointer(&in.UserGroups))
-	out.Verbs = *(*[]string)(unsafe.Pointer(&in.Verbs))
-	out.Resources = *(*[]management.GroupResources)(unsafe.Pointer(&in.Resources))
-	out.Namespaces = *(*[]string)(unsafe.Pointer(&in.Namespaces))
-	out.NonResourceURLs = *(*[]string)(unsafe.Pointer(&in.NonResourceURLs))
-	out.OmitStages = *(*[]auditv1.Stage)(unsafe.Pointer(&in.OmitStages))
-	out.RequestTargets = *(*[]auditv1.RequestTarget)(unsafe.Pointer(&in.RequestTargets))
-	out.Clusters = *(*[]string)(unsafe.Pointer(&in.Clusters))
+	*out = *(*management.AuditPolicyRule)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4314,16 +4239,7 @@ func Convert_v1_AuditPolicyRule_To_management_AuditPolicyRule(in *AuditPolicyRul
 }
 
 func autoConvert_management_AuditPolicyRule_To_v1_AuditPolicyRule(in *management.AuditPolicyRule, out *AuditPolicyRule, s conversion.Scope) error {
-	out.Level = auditv1.Level(in.Level)
-	out.Users = *(*[]string)(unsafe.Pointer(&in.Users))
-	out.UserGroups = *(*[]string)(unsafe.Pointer(&in.UserGroups))
-	out.Verbs = *(*[]string)(unsafe.Pointer(&in.Verbs))
-	out.Resources = *(*[]GroupResources)(unsafe.Pointer(&in.Resources))
-	out.Namespaces = *(*[]string)(unsafe.Pointer(&in.Namespaces))
-	out.NonResourceURLs = *(*[]string)(unsafe.Pointer(&in.NonResourceURLs))
-	out.OmitStages = *(*[]auditv1.Stage)(unsafe.Pointer(&in.OmitStages))
-	out.RequestTargets = *(*[]auditv1.RequestTarget)(unsafe.Pointer(&in.RequestTargets))
-	out.Clusters = *(*[]string)(unsafe.Pointer(&in.Clusters))
+	*out = *(*AuditPolicyRule)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4333,18 +4249,7 @@ func Convert_management_AuditPolicyRule_To_v1_AuditPolicyRule(in *management.Aud
 }
 
 func autoConvert_v1_Authentication_To_management_Authentication(in *Authentication, out *management.Authentication, s conversion.Scope) error {
-	if err := Convert_v1_Connector_To_management_Connector(&in.Connector, &out.Connector, s); err != nil {
-		return err
-	}
-	out.Rancher = (*management.AuthenticationRancher)(unsafe.Pointer(in.Rancher))
-	out.Password = (*management.AuthenticationPassword)(unsafe.Pointer(in.Password))
-	out.Connectors = *(*[]management.ConnectorWithName)(unsafe.Pointer(&in.Connectors))
-	out.DisableTeamCreation = in.DisableTeamCreation
-	out.DisableUserCreation = in.DisableUserCreation
-	out.AccessKeyMaxTTLSeconds = in.AccessKeyMaxTTLSeconds
-	out.LoginAccessKeyTTLSeconds = (*int64)(unsafe.Pointer(in.LoginAccessKeyTTLSeconds))
-	out.CustomHttpHeaders = *(*map[string]string)(unsafe.Pointer(&in.CustomHttpHeaders))
-	out.GroupsFilters = *(*[]string)(unsafe.Pointer(&in.GroupsFilters))
+	*out = *(*management.Authentication)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4354,18 +4259,7 @@ func Convert_v1_Authentication_To_management_Authentication(in *Authentication, 
 }
 
 func autoConvert_management_Authentication_To_v1_Authentication(in *management.Authentication, out *Authentication, s conversion.Scope) error {
-	if err := Convert_management_Connector_To_v1_Connector(&in.Connector, &out.Connector, s); err != nil {
-		return err
-	}
-	out.Rancher = (*AuthenticationRancher)(unsafe.Pointer(in.Rancher))
-	out.Password = (*AuthenticationPassword)(unsafe.Pointer(in.Password))
-	out.Connectors = *(*[]ConnectorWithName)(unsafe.Pointer(&in.Connectors))
-	out.DisableTeamCreation = in.DisableTeamCreation
-	out.DisableUserCreation = in.DisableUserCreation
-	out.AccessKeyMaxTTLSeconds = in.AccessKeyMaxTTLSeconds
-	out.LoginAccessKeyTTLSeconds = (*int64)(unsafe.Pointer(in.LoginAccessKeyTTLSeconds))
-	out.CustomHttpHeaders = *(*map[string]string)(unsafe.Pointer(&in.CustomHttpHeaders))
-	out.GroupsFilters = *(*[]string)(unsafe.Pointer(&in.GroupsFilters))
+	*out = *(*Authentication)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4375,12 +4269,7 @@ func Convert_management_Authentication_To_v1_Authentication(in *management.Authe
 }
 
 func autoConvert_v1_AuthenticationGithub_To_management_AuthenticationGithub(in *AuthenticationGithub, out *management.AuthenticationGithub, s conversion.Scope) error {
-	out.ClientID = in.ClientID
-	out.ClientSecret = in.ClientSecret
-	out.RedirectURI = in.RedirectURI
-	out.Orgs = *(*[]management.AuthenticationGithubOrg)(unsafe.Pointer(&in.Orgs))
-	out.HostName = in.HostName
-	out.RootCA = in.RootCA
+	*out = *(*management.AuthenticationGithub)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4390,12 +4279,7 @@ func Convert_v1_AuthenticationGithub_To_management_AuthenticationGithub(in *Auth
 }
 
 func autoConvert_management_AuthenticationGithub_To_v1_AuthenticationGithub(in *management.AuthenticationGithub, out *AuthenticationGithub, s conversion.Scope) error {
-	out.ClientID = in.ClientID
-	out.ClientSecret = in.ClientSecret
-	out.RedirectURI = in.RedirectURI
-	out.Orgs = *(*[]AuthenticationGithubOrg)(unsafe.Pointer(&in.Orgs))
-	out.HostName = in.HostName
-	out.RootCA = in.RootCA
+	*out = *(*AuthenticationGithub)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4405,8 +4289,7 @@ func Convert_management_AuthenticationGithub_To_v1_AuthenticationGithub(in *mana
 }
 
 func autoConvert_v1_AuthenticationGithubOrg_To_management_AuthenticationGithubOrg(in *AuthenticationGithubOrg, out *management.AuthenticationGithubOrg, s conversion.Scope) error {
-	out.Name = in.Name
-	out.Teams = *(*[]string)(unsafe.Pointer(&in.Teams))
+	*out = *(*management.AuthenticationGithubOrg)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4416,8 +4299,7 @@ func Convert_v1_AuthenticationGithubOrg_To_management_AuthenticationGithubOrg(in
 }
 
 func autoConvert_management_AuthenticationGithubOrg_To_v1_AuthenticationGithubOrg(in *management.AuthenticationGithubOrg, out *AuthenticationGithubOrg, s conversion.Scope) error {
-	out.Name = in.Name
-	out.Teams = *(*[]string)(unsafe.Pointer(&in.Teams))
+	*out = *(*AuthenticationGithubOrg)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4427,11 +4309,7 @@ func Convert_management_AuthenticationGithubOrg_To_v1_AuthenticationGithubOrg(in
 }
 
 func autoConvert_v1_AuthenticationGitlab_To_management_AuthenticationGitlab(in *AuthenticationGitlab, out *management.AuthenticationGitlab, s conversion.Scope) error {
-	out.ClientID = in.ClientID
-	out.ClientSecret = in.ClientSecret
-	out.RedirectURI = in.RedirectURI
-	out.BaseURL = in.BaseURL
-	out.Groups = *(*[]string)(unsafe.Pointer(&in.Groups))
+	*out = *(*management.AuthenticationGitlab)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4441,11 +4319,7 @@ func Convert_v1_AuthenticationGitlab_To_management_AuthenticationGitlab(in *Auth
 }
 
 func autoConvert_management_AuthenticationGitlab_To_v1_AuthenticationGitlab(in *management.AuthenticationGitlab, out *AuthenticationGitlab, s conversion.Scope) error {
-	out.ClientID = in.ClientID
-	out.ClientSecret = in.ClientSecret
-	out.RedirectURI = in.RedirectURI
-	out.BaseURL = in.BaseURL
-	out.Groups = *(*[]string)(unsafe.Pointer(&in.Groups))
+	*out = *(*AuthenticationGitlab)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4455,14 +4329,7 @@ func Convert_management_AuthenticationGitlab_To_v1_AuthenticationGitlab(in *mana
 }
 
 func autoConvert_v1_AuthenticationGoogle_To_management_AuthenticationGoogle(in *AuthenticationGoogle, out *management.AuthenticationGoogle, s conversion.Scope) error {
-	out.ClientID = in.ClientID
-	out.ClientSecret = in.ClientSecret
-	out.RedirectURI = in.RedirectURI
-	out.Scopes = *(*[]string)(unsafe.Pointer(&in.Scopes))
-	out.HostedDomains = *(*[]string)(unsafe.Pointer(&in.HostedDomains))
-	out.Groups = *(*[]string)(unsafe.Pointer(&in.Groups))
-	out.ServiceAccountFilePath = in.ServiceAccountFilePath
-	out.AdminEmail = in.AdminEmail
+	*out = *(*management.AuthenticationGoogle)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4472,14 +4339,7 @@ func Convert_v1_AuthenticationGoogle_To_management_AuthenticationGoogle(in *Auth
 }
 
 func autoConvert_management_AuthenticationGoogle_To_v1_AuthenticationGoogle(in *management.AuthenticationGoogle, out *AuthenticationGoogle, s conversion.Scope) error {
-	out.ClientID = in.ClientID
-	out.ClientSecret = in.ClientSecret
-	out.RedirectURI = in.RedirectURI
-	out.Scopes = *(*[]string)(unsafe.Pointer(&in.Scopes))
-	out.HostedDomains = *(*[]string)(unsafe.Pointer(&in.HostedDomains))
-	out.Groups = *(*[]string)(unsafe.Pointer(&in.Groups))
-	out.ServiceAccountFilePath = in.ServiceAccountFilePath
-	out.AdminEmail = in.AdminEmail
+	*out = *(*AuthenticationGoogle)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4489,13 +4349,7 @@ func Convert_management_AuthenticationGoogle_To_v1_AuthenticationGoogle(in *mana
 }
 
 func autoConvert_v1_AuthenticationMicrosoft_To_management_AuthenticationMicrosoft(in *AuthenticationMicrosoft, out *management.AuthenticationMicrosoft, s conversion.Scope) error {
-	out.ClientID = in.ClientID
-	out.ClientSecret = in.ClientSecret
-	out.RedirectURI = in.RedirectURI
-	out.Tenant = in.Tenant
-	out.Groups = *(*[]string)(unsafe.Pointer(&in.Groups))
-	out.OnlySecurityGroups = in.OnlySecurityGroups
-	out.UseGroupsAsWhitelist = in.UseGroupsAsWhitelist
+	*out = *(*management.AuthenticationMicrosoft)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4505,13 +4359,7 @@ func Convert_v1_AuthenticationMicrosoft_To_management_AuthenticationMicrosoft(in
 }
 
 func autoConvert_management_AuthenticationMicrosoft_To_v1_AuthenticationMicrosoft(in *management.AuthenticationMicrosoft, out *AuthenticationMicrosoft, s conversion.Scope) error {
-	out.ClientID = in.ClientID
-	out.ClientSecret = in.ClientSecret
-	out.RedirectURI = in.RedirectURI
-	out.Tenant = in.Tenant
-	out.Groups = *(*[]string)(unsafe.Pointer(&in.Groups))
-	out.OnlySecurityGroups = in.OnlySecurityGroups
-	out.UseGroupsAsWhitelist = in.UseGroupsAsWhitelist
+	*out = *(*AuthenticationMicrosoft)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4521,25 +4369,7 @@ func Convert_management_AuthenticationMicrosoft_To_v1_AuthenticationMicrosoft(in
 }
 
 func autoConvert_v1_AuthenticationOIDC_To_management_AuthenticationOIDC(in *AuthenticationOIDC, out *management.AuthenticationOIDC, s conversion.Scope) error {
-	out.IssuerURL = in.IssuerURL
-	out.ClientID = in.ClientID
-	out.ClientSecret = in.ClientSecret
-	out.RedirectURI = in.RedirectURI
-	out.PostLogoutRedirectURI = in.PostLogoutRedirectURI
-	out.CAFile = in.CAFile
-	out.InsecureCA = in.InsecureCA
-	out.PreferredUsernameClaim = in.PreferredUsernameClaim
-	out.DevsyUsernameClaim = in.DevsyUsernameClaim
-	out.UsernameClaim = in.UsernameClaim
-	out.EmailClaim = in.EmailClaim
-	out.AllowedExtraClaims = *(*[]string)(unsafe.Pointer(&in.AllowedExtraClaims))
-	out.UsernamePrefix = in.UsernamePrefix
-	out.GroupsClaim = in.GroupsClaim
-	out.Groups = *(*[]string)(unsafe.Pointer(&in.Groups))
-	out.Scopes = *(*[]string)(unsafe.Pointer(&in.Scopes))
-	out.GetUserInfo = in.GetUserInfo
-	out.GroupsPrefix = in.GroupsPrefix
-	out.Type = in.Type
+	*out = *(*management.AuthenticationOIDC)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4549,25 +4379,7 @@ func Convert_v1_AuthenticationOIDC_To_management_AuthenticationOIDC(in *Authenti
 }
 
 func autoConvert_management_AuthenticationOIDC_To_v1_AuthenticationOIDC(in *management.AuthenticationOIDC, out *AuthenticationOIDC, s conversion.Scope) error {
-	out.IssuerURL = in.IssuerURL
-	out.ClientID = in.ClientID
-	out.ClientSecret = in.ClientSecret
-	out.RedirectURI = in.RedirectURI
-	out.PostLogoutRedirectURI = in.PostLogoutRedirectURI
-	out.CAFile = in.CAFile
-	out.InsecureCA = in.InsecureCA
-	out.PreferredUsernameClaim = in.PreferredUsernameClaim
-	out.DevsyUsernameClaim = in.DevsyUsernameClaim
-	out.UsernameClaim = in.UsernameClaim
-	out.EmailClaim = in.EmailClaim
-	out.AllowedExtraClaims = *(*[]string)(unsafe.Pointer(&in.AllowedExtraClaims))
-	out.UsernamePrefix = in.UsernamePrefix
-	out.GroupsClaim = in.GroupsClaim
-	out.Groups = *(*[]string)(unsafe.Pointer(&in.Groups))
-	out.Scopes = *(*[]string)(unsafe.Pointer(&in.Scopes))
-	out.GetUserInfo = in.GetUserInfo
-	out.GroupsPrefix = in.GroupsPrefix
-	out.Type = in.Type
+	*out = *(*AuthenticationOIDC)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4577,7 +4389,7 @@ func Convert_management_AuthenticationOIDC_To_v1_AuthenticationOIDC(in *manageme
 }
 
 func autoConvert_v1_AuthenticationPassword_To_management_AuthenticationPassword(in *AuthenticationPassword, out *management.AuthenticationPassword, s conversion.Scope) error {
-	out.Disabled = in.Disabled
+	*out = *(*management.AuthenticationPassword)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4587,7 +4399,7 @@ func Convert_v1_AuthenticationPassword_To_management_AuthenticationPassword(in *
 }
 
 func autoConvert_management_AuthenticationPassword_To_v1_AuthenticationPassword(in *management.AuthenticationPassword, out *AuthenticationPassword, s conversion.Scope) error {
-	out.Disabled = in.Disabled
+	*out = *(*AuthenticationPassword)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4597,9 +4409,7 @@ func Convert_management_AuthenticationPassword_To_v1_AuthenticationPassword(in *
 }
 
 func autoConvert_v1_AuthenticationRancher_To_management_AuthenticationRancher(in *AuthenticationRancher, out *management.AuthenticationRancher, s conversion.Scope) error {
-	out.Host = in.Host
-	out.BearerToken = in.BearerToken
-	out.Insecure = in.Insecure
+	*out = *(*management.AuthenticationRancher)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4609,9 +4419,7 @@ func Convert_v1_AuthenticationRancher_To_management_AuthenticationRancher(in *Au
 }
 
 func autoConvert_management_AuthenticationRancher_To_v1_AuthenticationRancher(in *management.AuthenticationRancher, out *AuthenticationRancher, s conversion.Scope) error {
-	out.Host = in.Host
-	out.BearerToken = in.BearerToken
-	out.Insecure = in.Insecure
+	*out = *(*AuthenticationRancher)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4758,7 +4566,7 @@ func Convert_url_Values_To_v1_BackupApplyOptions(in *url.Values, out *BackupAppl
 }
 
 func autoConvert_v1_BackupApplySpec_To_management_BackupApplySpec(in *BackupApplySpec, out *management.BackupApplySpec, s conversion.Scope) error {
-	out.Raw = in.Raw
+	*out = *(*management.BackupApplySpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4768,7 +4576,7 @@ func Convert_v1_BackupApplySpec_To_management_BackupApplySpec(in *BackupApplySpe
 }
 
 func autoConvert_management_BackupApplySpec_To_v1_BackupApplySpec(in *management.BackupApplySpec, out *BackupApplySpec, s conversion.Scope) error {
-	out.Raw = in.Raw
+	*out = *(*BackupApplySpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4800,6 +4608,7 @@ func Convert_management_BackupList_To_v1_BackupList(in *management.BackupList, o
 }
 
 func autoConvert_v1_BackupSpec_To_management_BackupSpec(in *BackupSpec, out *management.BackupSpec, s conversion.Scope) error {
+	*out = *(*management.BackupSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4809,6 +4618,7 @@ func Convert_v1_BackupSpec_To_management_BackupSpec(in *BackupSpec, out *managem
 }
 
 func autoConvert_management_BackupSpec_To_v1_BackupSpec(in *management.BackupSpec, out *BackupSpec, s conversion.Scope) error {
+	*out = *(*BackupSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4818,7 +4628,7 @@ func Convert_management_BackupSpec_To_v1_BackupSpec(in *management.BackupSpec, o
 }
 
 func autoConvert_v1_BackupStatus_To_management_BackupStatus(in *BackupStatus, out *management.BackupStatus, s conversion.Scope) error {
-	out.RawBackup = in.RawBackup
+	*out = *(*management.BackupStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4828,7 +4638,7 @@ func Convert_v1_BackupStatus_To_management_BackupStatus(in *BackupStatus, out *m
 }
 
 func autoConvert_management_BackupStatus_To_v1_BackupStatus(in *management.BackupStatus, out *BackupStatus, s conversion.Scope) error {
-	out.RawBackup = in.RawBackup
+	*out = *(*BackupStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4838,10 +4648,7 @@ func Convert_management_BackupStatus_To_v1_BackupStatus(in *management.BackupSta
 }
 
 func autoConvert_v1_Cloud_To_management_Cloud(in *Cloud, out *management.Cloud, s conversion.Scope) error {
-	out.ReleaseChannel = in.ReleaseChannel
-	if err := Convert_v1_MaintenanceWindow_To_management_MaintenanceWindow(&in.MaintenanceWindow, &out.MaintenanceWindow, s); err != nil {
-		return err
-	}
+	*out = *(*management.Cloud)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -4851,10 +4658,7 @@ func Convert_v1_Cloud_To_management_Cloud(in *Cloud, out *management.Cloud, s co
 }
 
 func autoConvert_management_Cloud_To_v1_Cloud(in *management.Cloud, out *Cloud, s conversion.Scope) error {
-	out.ReleaseChannel = in.ReleaseChannel
-	if err := Convert_management_MaintenanceWindow_To_v1_MaintenanceWindow(&in.MaintenanceWindow, &out.MaintenanceWindow, s); err != nil {
-		return err
-	}
+	*out = *(*Cloud)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5000,13 +4804,7 @@ func Convert_management_ClusterAccessList_To_v1_ClusterAccessList(in *management
 }
 
 func autoConvert_v1_ClusterAccessRole_To_management_ClusterAccessRole(in *ClusterAccessRole, out *management.ClusterAccessRole, s conversion.Scope) error {
-	if err := Convert_v1_ObjectName_To_management_ObjectName(&in.ObjectName, &out.ObjectName, s); err != nil {
-		return err
-	}
-	out.Clusters = *(*[]management.ObjectName)(unsafe.Pointer(&in.Clusters))
-	if err := Convert_v1_AssignedVia_To_management_AssignedVia(&in.AssignedVia, &out.AssignedVia, s); err != nil {
-		return err
-	}
+	*out = *(*management.ClusterAccessRole)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5016,13 +4814,7 @@ func Convert_v1_ClusterAccessRole_To_management_ClusterAccessRole(in *ClusterAcc
 }
 
 func autoConvert_management_ClusterAccessRole_To_v1_ClusterAccessRole(in *management.ClusterAccessRole, out *ClusterAccessRole, s conversion.Scope) error {
-	if err := Convert_management_ObjectName_To_v1_ObjectName(&in.ObjectName, &out.ObjectName, s); err != nil {
-		return err
-	}
-	out.Clusters = *(*[]ObjectName)(unsafe.Pointer(&in.Clusters))
-	if err := Convert_management_AssignedVia_To_v1_AssignedVia(&in.AssignedVia, &out.AssignedVia, s); err != nil {
-		return err
-	}
+	*out = *(*ClusterAccessRole)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5032,7 +4824,7 @@ func Convert_management_ClusterAccessRole_To_v1_ClusterAccessRole(in *management
 }
 
 func autoConvert_v1_ClusterAccessSpec_To_management_ClusterAccessSpec(in *ClusterAccessSpec, out *management.ClusterAccessSpec, s conversion.Scope) error {
-	out.ClusterAccessSpec = in.ClusterAccessSpec
+	*out = *(*management.ClusterAccessSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5042,7 +4834,7 @@ func Convert_v1_ClusterAccessSpec_To_management_ClusterAccessSpec(in *ClusterAcc
 }
 
 func autoConvert_management_ClusterAccessSpec_To_v1_ClusterAccessSpec(in *management.ClusterAccessSpec, out *ClusterAccessSpec, s conversion.Scope) error {
-	out.ClusterAccessSpec = in.ClusterAccessSpec
+	*out = *(*ClusterAccessSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5052,10 +4844,7 @@ func Convert_management_ClusterAccessSpec_To_v1_ClusterAccessSpec(in *management
 }
 
 func autoConvert_v1_ClusterAccessStatus_To_management_ClusterAccessStatus(in *ClusterAccessStatus, out *management.ClusterAccessStatus, s conversion.Scope) error {
-	out.ClusterAccessStatus = in.ClusterAccessStatus
-	out.Clusters = *(*[]*storagev1.EntityInfo)(unsafe.Pointer(&in.Clusters))
-	out.Users = *(*[]*storagev1.UserOrTeamEntity)(unsafe.Pointer(&in.Users))
-	out.Teams = *(*[]*storagev1.EntityInfo)(unsafe.Pointer(&in.Teams))
+	*out = *(*management.ClusterAccessStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5065,10 +4854,7 @@ func Convert_v1_ClusterAccessStatus_To_management_ClusterAccessStatus(in *Cluste
 }
 
 func autoConvert_management_ClusterAccessStatus_To_v1_ClusterAccessStatus(in *management.ClusterAccessStatus, out *ClusterAccessStatus, s conversion.Scope) error {
-	out.ClusterAccessStatus = in.ClusterAccessStatus
-	out.Clusters = *(*[]*storagev1.EntityInfo)(unsafe.Pointer(&in.Clusters))
-	out.Users = *(*[]*storagev1.UserOrTeamEntity)(unsafe.Pointer(&in.Users))
-	out.Teams = *(*[]*storagev1.EntityInfo)(unsafe.Pointer(&in.Teams))
+	*out = *(*ClusterAccessStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5078,8 +4864,7 @@ func Convert_management_ClusterAccessStatus_To_v1_ClusterAccessStatus(in *manage
 }
 
 func autoConvert_v1_ClusterAccounts_To_management_ClusterAccounts(in *ClusterAccounts, out *management.ClusterAccounts, s conversion.Scope) error {
-	out.Accounts = *(*[]string)(unsafe.Pointer(&in.Accounts))
-	out.Cluster = in.Cluster
+	*out = *(*management.ClusterAccounts)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5089,8 +4874,7 @@ func Convert_v1_ClusterAccounts_To_management_ClusterAccounts(in *ClusterAccount
 }
 
 func autoConvert_management_ClusterAccounts_To_v1_ClusterAccounts(in *management.ClusterAccounts, out *ClusterAccounts, s conversion.Scope) error {
-	out.Accounts = *(*[]string)(unsafe.Pointer(&in.Accounts))
-	out.Cluster = in.Cluster
+	*out = *(*ClusterAccounts)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5304,7 +5088,7 @@ func Convert_management_ClusterList_To_v1_ClusterList(in *management.ClusterList
 }
 
 func autoConvert_v1_ClusterMember_To_management_ClusterMember(in *ClusterMember, out *management.ClusterMember, s conversion.Scope) error {
-	out.Info = in.Info
+	*out = *(*management.ClusterMember)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5314,7 +5098,7 @@ func Convert_v1_ClusterMember_To_management_ClusterMember(in *ClusterMember, out
 }
 
 func autoConvert_management_ClusterMember_To_v1_ClusterMember(in *management.ClusterMember, out *ClusterMember, s conversion.Scope) error {
-	out.Info = in.Info
+	*out = *(*ClusterMember)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5516,7 +5300,7 @@ func Convert_management_ClusterRoleTemplateList_To_v1_ClusterRoleTemplateList(in
 }
 
 func autoConvert_v1_ClusterRoleTemplateSpec_To_management_ClusterRoleTemplateSpec(in *ClusterRoleTemplateSpec, out *management.ClusterRoleTemplateSpec, s conversion.Scope) error {
-	out.ClusterRoleTemplateSpec = in.ClusterRoleTemplateSpec
+	*out = *(*management.ClusterRoleTemplateSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5526,7 +5310,7 @@ func Convert_v1_ClusterRoleTemplateSpec_To_management_ClusterRoleTemplateSpec(in
 }
 
 func autoConvert_management_ClusterRoleTemplateSpec_To_v1_ClusterRoleTemplateSpec(in *management.ClusterRoleTemplateSpec, out *ClusterRoleTemplateSpec, s conversion.Scope) error {
-	out.ClusterRoleTemplateSpec = in.ClusterRoleTemplateSpec
+	*out = *(*ClusterRoleTemplateSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5536,8 +5320,7 @@ func Convert_management_ClusterRoleTemplateSpec_To_v1_ClusterRoleTemplateSpec(in
 }
 
 func autoConvert_v1_ClusterRoleTemplateStatus_To_management_ClusterRoleTemplateStatus(in *ClusterRoleTemplateStatus, out *management.ClusterRoleTemplateStatus, s conversion.Scope) error {
-	out.ClusterRoleTemplateStatus = in.ClusterRoleTemplateStatus
-	out.Clusters = *(*[]*storagev1.EntityInfo)(unsafe.Pointer(&in.Clusters))
+	*out = *(*management.ClusterRoleTemplateStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5547,8 +5330,7 @@ func Convert_v1_ClusterRoleTemplateStatus_To_management_ClusterRoleTemplateStatu
 }
 
 func autoConvert_management_ClusterRoleTemplateStatus_To_v1_ClusterRoleTemplateStatus(in *management.ClusterRoleTemplateStatus, out *ClusterRoleTemplateStatus, s conversion.Scope) error {
-	out.ClusterRoleTemplateStatus = in.ClusterRoleTemplateStatus
-	out.Clusters = *(*[]*storagev1.EntityInfo)(unsafe.Pointer(&in.Clusters))
+	*out = *(*ClusterRoleTemplateStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5558,7 +5340,7 @@ func Convert_management_ClusterRoleTemplateStatus_To_v1_ClusterRoleTemplateStatu
 }
 
 func autoConvert_v1_ClusterSpec_To_management_ClusterSpec(in *ClusterSpec, out *management.ClusterSpec, s conversion.Scope) error {
-	out.ClusterSpec = in.ClusterSpec
+	*out = *(*management.ClusterSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5568,7 +5350,7 @@ func Convert_v1_ClusterSpec_To_management_ClusterSpec(in *ClusterSpec, out *mana
 }
 
 func autoConvert_management_ClusterSpec_To_v1_ClusterSpec(in *management.ClusterSpec, out *ClusterSpec, s conversion.Scope) error {
-	out.ClusterSpec = in.ClusterSpec
+	*out = *(*ClusterSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5578,8 +5360,7 @@ func Convert_management_ClusterSpec_To_v1_ClusterSpec(in *management.ClusterSpec
 }
 
 func autoConvert_v1_ClusterStatus_To_management_ClusterStatus(in *ClusterStatus, out *management.ClusterStatus, s conversion.Scope) error {
-	out.ClusterStatus = in.ClusterStatus
-	out.Online = in.Online
+	*out = *(*management.ClusterStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5589,8 +5370,7 @@ func Convert_v1_ClusterStatus_To_management_ClusterStatus(in *ClusterStatus, out
 }
 
 func autoConvert_management_ClusterStatus_To_v1_ClusterStatus(in *management.ClusterStatus, out *ClusterStatus, s conversion.Scope) error {
-	out.ClusterStatus = in.ClusterStatus
-	out.Online = in.Online
+	*out = *(*ClusterStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5674,23 +5454,7 @@ func Convert_management_ConfigSpec_To_v1_ConfigSpec(in *management.ConfigSpec, o
 }
 
 func autoConvert_v1_ConfigStatus_To_management_ConfigStatus(in *ConfigStatus, out *management.ConfigStatus, s conversion.Scope) error {
-	if err := Convert_v1_Authentication_To_management_Authentication(&in.Authentication, &out.Authentication, s); err != nil {
-		return err
-	}
-	out.OIDC = (*management.OIDC)(unsafe.Pointer(in.OIDC))
-	out.Apps = (*management.Apps)(unsafe.Pointer(in.Apps))
-	out.Audit = (*management.Audit)(unsafe.Pointer(in.Audit))
-	out.DevsyHost = in.DevsyHost
-	out.ProjectNamespacePrefix = (*string)(unsafe.Pointer(in.ProjectNamespacePrefix))
-	out.DevsySubDomain = in.DevsySubDomain
-	out.UISettings = (*uiv1.UISettingsConfig)(unsafe.Pointer(in.UISettings))
-	out.VaultIntegration = (*storagev1.VaultIntegrationSpec)(unsafe.Pointer(in.VaultIntegration))
-	out.DisableConfigEndpoint = in.DisableConfigEndpoint
-	out.AuthenticateVersionEndpoint = in.AuthenticateVersionEndpoint
-	out.Cloud = (*management.Cloud)(unsafe.Pointer(in.Cloud))
-	out.CostControl = (*management.CostControl)(unsafe.Pointer(in.CostControl))
-	out.PlatformDB = (*management.PlatformDB)(unsafe.Pointer(in.PlatformDB))
-	out.ImageBuilder = (*management.ImageBuilder)(unsafe.Pointer(in.ImageBuilder))
+	*out = *(*management.ConfigStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5700,23 +5464,7 @@ func Convert_v1_ConfigStatus_To_management_ConfigStatus(in *ConfigStatus, out *m
 }
 
 func autoConvert_management_ConfigStatus_To_v1_ConfigStatus(in *management.ConfigStatus, out *ConfigStatus, s conversion.Scope) error {
-	if err := Convert_management_Authentication_To_v1_Authentication(&in.Authentication, &out.Authentication, s); err != nil {
-		return err
-	}
-	out.OIDC = (*OIDC)(unsafe.Pointer(in.OIDC))
-	out.Apps = (*Apps)(unsafe.Pointer(in.Apps))
-	out.Audit = (*Audit)(unsafe.Pointer(in.Audit))
-	out.DevsyHost = in.DevsyHost
-	out.ProjectNamespacePrefix = (*string)(unsafe.Pointer(in.ProjectNamespacePrefix))
-	out.DevsySubDomain = in.DevsySubDomain
-	out.UISettings = (*uiv1.UISettingsConfig)(unsafe.Pointer(in.UISettings))
-	out.VaultIntegration = (*storagev1.VaultIntegrationSpec)(unsafe.Pointer(in.VaultIntegration))
-	out.DisableConfigEndpoint = in.DisableConfigEndpoint
-	out.AuthenticateVersionEndpoint = in.AuthenticateVersionEndpoint
-	out.Cloud = (*Cloud)(unsafe.Pointer(in.Cloud))
-	out.CostControl = (*CostControl)(unsafe.Pointer(in.CostControl))
-	out.PlatformDB = (*PlatformDB)(unsafe.Pointer(in.PlatformDB))
-	out.ImageBuilder = (*ImageBuilder)(unsafe.Pointer(in.ImageBuilder))
+	*out = *(*ConfigStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5726,12 +5474,7 @@ func Convert_management_ConfigStatus_To_v1_ConfigStatus(in *management.ConfigSta
 }
 
 func autoConvert_v1_Connector_To_management_Connector(in *Connector, out *management.Connector, s conversion.Scope) error {
-	out.OIDC = (*management.AuthenticationOIDC)(unsafe.Pointer(in.OIDC))
-	out.Github = (*management.AuthenticationGithub)(unsafe.Pointer(in.Github))
-	out.Gitlab = (*management.AuthenticationGitlab)(unsafe.Pointer(in.Gitlab))
-	out.Google = (*management.AuthenticationGoogle)(unsafe.Pointer(in.Google))
-	out.Microsoft = (*management.AuthenticationMicrosoft)(unsafe.Pointer(in.Microsoft))
-	out.SAML = (*management.AuthenticationSAML)(unsafe.Pointer(in.SAML))
+	*out = *(*management.Connector)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5741,12 +5484,7 @@ func Convert_v1_Connector_To_management_Connector(in *Connector, out *management
 }
 
 func autoConvert_management_Connector_To_v1_Connector(in *management.Connector, out *Connector, s conversion.Scope) error {
-	out.OIDC = (*AuthenticationOIDC)(unsafe.Pointer(in.OIDC))
-	out.Github = (*AuthenticationGithub)(unsafe.Pointer(in.Github))
-	out.Gitlab = (*AuthenticationGitlab)(unsafe.Pointer(in.Gitlab))
-	out.Google = (*AuthenticationGoogle)(unsafe.Pointer(in.Google))
-	out.Microsoft = (*AuthenticationMicrosoft)(unsafe.Pointer(in.Microsoft))
-	out.SAML = (*AuthenticationSAML)(unsafe.Pointer(in.SAML))
+	*out = *(*Connector)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5756,11 +5494,7 @@ func Convert_management_Connector_To_v1_Connector(in *management.Connector, out 
 }
 
 func autoConvert_v1_ConnectorWithName_To_management_ConnectorWithName(in *ConnectorWithName, out *management.ConnectorWithName, s conversion.Scope) error {
-	out.ID = in.ID
-	out.DisplayName = in.DisplayName
-	if err := Convert_v1_Connector_To_management_Connector(&in.Connector, &out.Connector, s); err != nil {
-		return err
-	}
+	*out = *(*management.ConnectorWithName)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5770,11 +5504,7 @@ func Convert_v1_ConnectorWithName_To_management_ConnectorWithName(in *ConnectorW
 }
 
 func autoConvert_management_ConnectorWithName_To_v1_ConnectorWithName(in *management.ConnectorWithName, out *ConnectorWithName, s conversion.Scope) error {
-	out.ID = in.ID
-	out.DisplayName = in.DisplayName
-	if err := Convert_management_Connector_To_v1_Connector(&in.Connector, &out.Connector, s); err != nil {
-		return err
-	}
+	*out = *(*ConnectorWithName)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5838,9 +5568,7 @@ func Convert_management_ConvertVirtualClusterConfigList_To_v1_ConvertVirtualClus
 }
 
 func autoConvert_v1_ConvertVirtualClusterConfigSpec_To_management_ConvertVirtualClusterConfigSpec(in *ConvertVirtualClusterConfigSpec, out *management.ConvertVirtualClusterConfigSpec, s conversion.Scope) error {
-	out.Annotations = *(*map[string]string)(unsafe.Pointer(&in.Annotations))
-	out.Distro = in.Distro
-	out.Values = in.Values
+	*out = *(*management.ConvertVirtualClusterConfigSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5850,9 +5578,7 @@ func Convert_v1_ConvertVirtualClusterConfigSpec_To_management_ConvertVirtualClus
 }
 
 func autoConvert_management_ConvertVirtualClusterConfigSpec_To_v1_ConvertVirtualClusterConfigSpec(in *management.ConvertVirtualClusterConfigSpec, out *ConvertVirtualClusterConfigSpec, s conversion.Scope) error {
-	out.Annotations = *(*map[string]string)(unsafe.Pointer(&in.Annotations))
-	out.Distro = in.Distro
-	out.Values = in.Values
+	*out = *(*ConvertVirtualClusterConfigSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5862,8 +5588,7 @@ func Convert_management_ConvertVirtualClusterConfigSpec_To_v1_ConvertVirtualClus
 }
 
 func autoConvert_v1_ConvertVirtualClusterConfigStatus_To_management_ConvertVirtualClusterConfigStatus(in *ConvertVirtualClusterConfigStatus, out *management.ConvertVirtualClusterConfigStatus, s conversion.Scope) error {
-	out.Values = in.Values
-	out.Converted = in.Converted
+	*out = *(*management.ConvertVirtualClusterConfigStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5873,8 +5598,7 @@ func Convert_v1_ConvertVirtualClusterConfigStatus_To_management_ConvertVirtualCl
 }
 
 func autoConvert_management_ConvertVirtualClusterConfigStatus_To_v1_ConvertVirtualClusterConfigStatus(in *management.ConvertVirtualClusterConfigStatus, out *ConvertVirtualClusterConfigStatus, s conversion.Scope) error {
-	out.Values = in.Values
-	out.Converted = in.Converted
+	*out = *(*ConvertVirtualClusterConfigStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5884,14 +5608,7 @@ func Convert_management_ConvertVirtualClusterConfigStatus_To_v1_ConvertVirtualCl
 }
 
 func autoConvert_v1_CostControl_To_management_CostControl(in *CostControl, out *management.CostControl, s conversion.Scope) error {
-	out.Enabled = (*bool)(unsafe.Pointer(in.Enabled))
-	if err := Convert_v1_CostControlGlobalConfig_To_management_CostControlGlobalConfig(&in.Global, &out.Global, s); err != nil {
-		return err
-	}
-	if err := Convert_v1_CostControlClusterConfig_To_management_CostControlClusterConfig(&in.Cluster, &out.Cluster, s); err != nil {
-		return err
-	}
-	out.Settings = (*management.CostControlSettings)(unsafe.Pointer(in.Settings))
+	*out = *(*management.CostControl)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5901,14 +5618,7 @@ func Convert_v1_CostControl_To_management_CostControl(in *CostControl, out *mana
 }
 
 func autoConvert_management_CostControl_To_v1_CostControl(in *management.CostControl, out *CostControl, s conversion.Scope) error {
-	out.Enabled = (*bool)(unsafe.Pointer(in.Enabled))
-	if err := Convert_management_CostControlGlobalConfig_To_v1_CostControlGlobalConfig(&in.Global, &out.Global, s); err != nil {
-		return err
-	}
-	if err := Convert_management_CostControlClusterConfig_To_v1_CostControlClusterConfig(&in.Cluster, &out.Cluster, s); err != nil {
-		return err
-	}
-	out.Settings = (*CostControlSettings)(unsafe.Pointer(in.Settings))
+	*out = *(*CostControl)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5918,8 +5628,7 @@ func Convert_management_CostControl_To_v1_CostControl(in *management.CostControl
 }
 
 func autoConvert_v1_CostControlClusterConfig_To_management_CostControlClusterConfig(in *CostControlClusterConfig, out *management.CostControlClusterConfig, s conversion.Scope) error {
-	out.Metrics = (*storagev1.Metrics)(unsafe.Pointer(in.Metrics))
-	out.OpenCost = (*storagev1.OpenCost)(unsafe.Pointer(in.OpenCost))
+	*out = *(*management.CostControlClusterConfig)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5929,8 +5638,7 @@ func Convert_v1_CostControlClusterConfig_To_management_CostControlClusterConfig(
 }
 
 func autoConvert_management_CostControlClusterConfig_To_v1_CostControlClusterConfig(in *management.CostControlClusterConfig, out *CostControlClusterConfig, s conversion.Scope) error {
-	out.Metrics = (*storagev1.Metrics)(unsafe.Pointer(in.Metrics))
-	out.OpenCost = (*storagev1.OpenCost)(unsafe.Pointer(in.OpenCost))
+	*out = *(*CostControlClusterConfig)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5940,8 +5648,7 @@ func Convert_management_CostControlClusterConfig_To_v1_CostControlClusterConfig(
 }
 
 func autoConvert_v1_CostControlGPUSettings_To_management_CostControlGPUSettings(in *CostControlGPUSettings, out *management.CostControlGPUSettings, s conversion.Scope) error {
-	out.Enabled = in.Enabled
-	out.AvgGPUPrice = (*management.CostControlResourcePrice)(unsafe.Pointer(in.AvgGPUPrice))
+	*out = *(*management.CostControlGPUSettings)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5951,8 +5658,7 @@ func Convert_v1_CostControlGPUSettings_To_management_CostControlGPUSettings(in *
 }
 
 func autoConvert_management_CostControlGPUSettings_To_v1_CostControlGPUSettings(in *management.CostControlGPUSettings, out *CostControlGPUSettings, s conversion.Scope) error {
-	out.Enabled = in.Enabled
-	out.AvgGPUPrice = (*CostControlResourcePrice)(unsafe.Pointer(in.AvgGPUPrice))
+	*out = *(*CostControlGPUSettings)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5962,7 +5668,7 @@ func Convert_management_CostControlGPUSettings_To_v1_CostControlGPUSettings(in *
 }
 
 func autoConvert_v1_CostControlGlobalConfig_To_management_CostControlGlobalConfig(in *CostControlGlobalConfig, out *management.CostControlGlobalConfig, s conversion.Scope) error {
-	out.Metrics = (*storagev1.Metrics)(unsafe.Pointer(in.Metrics))
+	*out = *(*management.CostControlGlobalConfig)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5972,7 +5678,7 @@ func Convert_v1_CostControlGlobalConfig_To_management_CostControlGlobalConfig(in
 }
 
 func autoConvert_management_CostControlGlobalConfig_To_v1_CostControlGlobalConfig(in *management.CostControlGlobalConfig, out *CostControlGlobalConfig, s conversion.Scope) error {
-	out.Metrics = (*storagev1.Metrics)(unsafe.Pointer(in.Metrics))
+	*out = *(*CostControlGlobalConfig)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5982,8 +5688,7 @@ func Convert_management_CostControlGlobalConfig_To_v1_CostControlGlobalConfig(in
 }
 
 func autoConvert_v1_CostControlResourcePrice_To_management_CostControlResourcePrice(in *CostControlResourcePrice, out *management.CostControlResourcePrice, s conversion.Scope) error {
-	out.Price = in.Price
-	out.TimePeriod = in.TimePeriod
+	*out = *(*management.CostControlResourcePrice)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -5993,8 +5698,7 @@ func Convert_v1_CostControlResourcePrice_To_management_CostControlResourcePrice(
 }
 
 func autoConvert_management_CostControlResourcePrice_To_v1_CostControlResourcePrice(in *management.CostControlResourcePrice, out *CostControlResourcePrice, s conversion.Scope) error {
-	out.Price = in.Price
-	out.TimePeriod = in.TimePeriod
+	*out = *(*CostControlResourcePrice)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6004,11 +5708,7 @@ func Convert_management_CostControlResourcePrice_To_v1_CostControlResourcePrice(
 }
 
 func autoConvert_v1_CostControlSettings_To_management_CostControlSettings(in *CostControlSettings, out *management.CostControlSettings, s conversion.Scope) error {
-	out.PriceCurrency = in.PriceCurrency
-	out.AvgCPUPricePerNode = (*management.CostControlResourcePrice)(unsafe.Pointer(in.AvgCPUPricePerNode))
-	out.AvgRAMPricePerNode = (*management.CostControlResourcePrice)(unsafe.Pointer(in.AvgRAMPricePerNode))
-	out.GPUSettings = (*management.CostControlGPUSettings)(unsafe.Pointer(in.GPUSettings))
-	out.ControlPlanePricePerCluster = (*management.CostControlResourcePrice)(unsafe.Pointer(in.ControlPlanePricePerCluster))
+	*out = *(*management.CostControlSettings)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6018,11 +5718,7 @@ func Convert_v1_CostControlSettings_To_management_CostControlSettings(in *CostCo
 }
 
 func autoConvert_management_CostControlSettings_To_v1_CostControlSettings(in *management.CostControlSettings, out *CostControlSettings, s conversion.Scope) error {
-	out.PriceCurrency = in.PriceCurrency
-	out.AvgCPUPricePerNode = (*CostControlResourcePrice)(unsafe.Pointer(in.AvgCPUPricePerNode))
-	out.AvgRAMPricePerNode = (*CostControlResourcePrice)(unsafe.Pointer(in.AvgRAMPricePerNode))
-	out.GPUSettings = (*CostControlGPUSettings)(unsafe.Pointer(in.GPUSettings))
-	out.ControlPlanePricePerCluster = (*CostControlResourcePrice)(unsafe.Pointer(in.ControlPlanePricePerCluster))
+	*out = *(*CostControlSettings)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6086,8 +5782,7 @@ func Convert_management_DatabaseConnectorList_To_v1_DatabaseConnectorList(in *ma
 }
 
 func autoConvert_v1_DatabaseConnectorSpec_To_management_DatabaseConnectorSpec(in *DatabaseConnectorSpec, out *management.DatabaseConnectorSpec, s conversion.Scope) error {
-	out.Type = in.Type
-	out.DisplayName = in.DisplayName
+	*out = *(*management.DatabaseConnectorSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6097,8 +5792,7 @@ func Convert_v1_DatabaseConnectorSpec_To_management_DatabaseConnectorSpec(in *Da
 }
 
 func autoConvert_management_DatabaseConnectorSpec_To_v1_DatabaseConnectorSpec(in *management.DatabaseConnectorSpec, out *DatabaseConnectorSpec, s conversion.Scope) error {
-	out.Type = in.Type
-	out.DisplayName = in.DisplayName
+	*out = *(*DatabaseConnectorSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6108,6 +5802,7 @@ func Convert_management_DatabaseConnectorSpec_To_v1_DatabaseConnectorSpec(in *ma
 }
 
 func autoConvert_v1_DatabaseConnectorStatus_To_management_DatabaseConnectorStatus(in *DatabaseConnectorStatus, out *management.DatabaseConnectorStatus, s conversion.Scope) error {
+	*out = *(*management.DatabaseConnectorStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6117,6 +5812,7 @@ func Convert_v1_DatabaseConnectorStatus_To_management_DatabaseConnectorStatus(in
 }
 
 func autoConvert_management_DatabaseConnectorStatus_To_v1_DatabaseConnectorStatus(in *management.DatabaseConnectorStatus, out *DatabaseConnectorStatus, s conversion.Scope) error {
+	*out = *(*DatabaseConnectorStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6180,7 +5876,7 @@ func Convert_management_DevsyEnvironmentTemplateList_To_v1_DevsyEnvironmentTempl
 }
 
 func autoConvert_v1_DevsyEnvironmentTemplateSpec_To_management_DevsyEnvironmentTemplateSpec(in *DevsyEnvironmentTemplateSpec, out *management.DevsyEnvironmentTemplateSpec, s conversion.Scope) error {
-	out.DevsyEnvironmentTemplateSpec = in.DevsyEnvironmentTemplateSpec
+	*out = *(*management.DevsyEnvironmentTemplateSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6190,7 +5886,7 @@ func Convert_v1_DevsyEnvironmentTemplateSpec_To_management_DevsyEnvironmentTempl
 }
 
 func autoConvert_management_DevsyEnvironmentTemplateSpec_To_v1_DevsyEnvironmentTemplateSpec(in *management.DevsyEnvironmentTemplateSpec, out *DevsyEnvironmentTemplateSpec, s conversion.Scope) error {
-	out.DevsyEnvironmentTemplateSpec = in.DevsyEnvironmentTemplateSpec
+	*out = *(*DevsyEnvironmentTemplateSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6200,6 +5896,7 @@ func Convert_management_DevsyEnvironmentTemplateSpec_To_v1_DevsyEnvironmentTempl
 }
 
 func autoConvert_v1_DevsyEnvironmentTemplateStatus_To_management_DevsyEnvironmentTemplateStatus(in *DevsyEnvironmentTemplateStatus, out *management.DevsyEnvironmentTemplateStatus, s conversion.Scope) error {
+	*out = *(*management.DevsyEnvironmentTemplateStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6209,6 +5906,7 @@ func Convert_v1_DevsyEnvironmentTemplateStatus_To_management_DevsyEnvironmentTem
 }
 
 func autoConvert_management_DevsyEnvironmentTemplateStatus_To_v1_DevsyEnvironmentTemplateStatus(in *management.DevsyEnvironmentTemplateStatus, out *DevsyEnvironmentTemplateStatus, s conversion.Scope) error {
+	*out = *(*DevsyEnvironmentTemplateStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6272,9 +5970,7 @@ func Convert_management_DevsyUpgradeList_To_v1_DevsyUpgradeList(in *management.D
 }
 
 func autoConvert_v1_DevsyUpgradeSpec_To_management_DevsyUpgradeSpec(in *DevsyUpgradeSpec, out *management.DevsyUpgradeSpec, s conversion.Scope) error {
-	out.Namespace = in.Namespace
-	out.Release = in.Release
-	out.Version = in.Version
+	*out = *(*management.DevsyUpgradeSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6284,9 +5980,7 @@ func Convert_v1_DevsyUpgradeSpec_To_management_DevsyUpgradeSpec(in *DevsyUpgrade
 }
 
 func autoConvert_management_DevsyUpgradeSpec_To_v1_DevsyUpgradeSpec(in *management.DevsyUpgradeSpec, out *DevsyUpgradeSpec, s conversion.Scope) error {
-	out.Namespace = in.Namespace
-	out.Release = in.Release
-	out.Version = in.Version
+	*out = *(*DevsyUpgradeSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6296,6 +5990,7 @@ func Convert_management_DevsyUpgradeSpec_To_v1_DevsyUpgradeSpec(in *management.D
 }
 
 func autoConvert_v1_DevsyUpgradeStatus_To_management_DevsyUpgradeStatus(in *DevsyUpgradeStatus, out *management.DevsyUpgradeStatus, s conversion.Scope) error {
+	*out = *(*management.DevsyUpgradeStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6305,6 +6000,7 @@ func Convert_v1_DevsyUpgradeStatus_To_management_DevsyUpgradeStatus(in *DevsyUpg
 }
 
 func autoConvert_management_DevsyUpgradeStatus_To_v1_DevsyUpgradeStatus(in *management.DevsyUpgradeStatus, out *DevsyUpgradeStatus, s conversion.Scope) error {
+	*out = *(*DevsyUpgradeStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6581,7 +6277,7 @@ func Convert_url_Values_To_v1_DevsyWorkspaceInstanceLogOptions(in *url.Values, o
 }
 
 func autoConvert_v1_DevsyWorkspaceInstanceSpec_To_management_DevsyWorkspaceInstanceSpec(in *DevsyWorkspaceInstanceSpec, out *management.DevsyWorkspaceInstanceSpec, s conversion.Scope) error {
-	out.DevsyWorkspaceInstanceSpec = in.DevsyWorkspaceInstanceSpec
+	*out = *(*management.DevsyWorkspaceInstanceSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6591,7 +6287,7 @@ func Convert_v1_DevsyWorkspaceInstanceSpec_To_management_DevsyWorkspaceInstanceS
 }
 
 func autoConvert_management_DevsyWorkspaceInstanceSpec_To_v1_DevsyWorkspaceInstanceSpec(in *management.DevsyWorkspaceInstanceSpec, out *DevsyWorkspaceInstanceSpec, s conversion.Scope) error {
-	out.DevsyWorkspaceInstanceSpec = in.DevsyWorkspaceInstanceSpec
+	*out = *(*DevsyWorkspaceInstanceSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6601,8 +6297,7 @@ func Convert_management_DevsyWorkspaceInstanceSpec_To_v1_DevsyWorkspaceInstanceS
 }
 
 func autoConvert_v1_DevsyWorkspaceInstanceStatus_To_management_DevsyWorkspaceInstanceStatus(in *DevsyWorkspaceInstanceStatus, out *management.DevsyWorkspaceInstanceStatus, s conversion.Scope) error {
-	out.DevsyWorkspaceInstanceStatus = in.DevsyWorkspaceInstanceStatus
-	out.SleepModeConfig = (*clusterv1.SleepModeConfig)(unsafe.Pointer(in.SleepModeConfig))
+	*out = *(*management.DevsyWorkspaceInstanceStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6612,8 +6307,7 @@ func Convert_v1_DevsyWorkspaceInstanceStatus_To_management_DevsyWorkspaceInstanc
 }
 
 func autoConvert_management_DevsyWorkspaceInstanceStatus_To_v1_DevsyWorkspaceInstanceStatus(in *management.DevsyWorkspaceInstanceStatus, out *DevsyWorkspaceInstanceStatus, s conversion.Scope) error {
-	out.DevsyWorkspaceInstanceStatus = in.DevsyWorkspaceInstanceStatus
-	out.SleepModeConfig = (*clusterv1.SleepModeConfig)(unsafe.Pointer(in.SleepModeConfig))
+	*out = *(*DevsyWorkspaceInstanceStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6677,7 +6371,7 @@ func Convert_management_DevsyWorkspaceInstanceStopList_To_v1_DevsyWorkspaceInsta
 }
 
 func autoConvert_v1_DevsyWorkspaceInstanceStopSpec_To_management_DevsyWorkspaceInstanceStopSpec(in *DevsyWorkspaceInstanceStopSpec, out *management.DevsyWorkspaceInstanceStopSpec, s conversion.Scope) error {
-	out.Options = in.Options
+	*out = *(*management.DevsyWorkspaceInstanceStopSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6687,7 +6381,7 @@ func Convert_v1_DevsyWorkspaceInstanceStopSpec_To_management_DevsyWorkspaceInsta
 }
 
 func autoConvert_management_DevsyWorkspaceInstanceStopSpec_To_v1_DevsyWorkspaceInstanceStopSpec(in *management.DevsyWorkspaceInstanceStopSpec, out *DevsyWorkspaceInstanceStopSpec, s conversion.Scope) error {
-	out.Options = in.Options
+	*out = *(*DevsyWorkspaceInstanceStopSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6697,7 +6391,7 @@ func Convert_management_DevsyWorkspaceInstanceStopSpec_To_v1_DevsyWorkspaceInsta
 }
 
 func autoConvert_v1_DevsyWorkspaceInstanceStopStatus_To_management_DevsyWorkspaceInstanceStopStatus(in *DevsyWorkspaceInstanceStopStatus, out *management.DevsyWorkspaceInstanceStopStatus, s conversion.Scope) error {
-	out.TaskID = in.TaskID
+	*out = *(*management.DevsyWorkspaceInstanceStopStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6707,7 +6401,7 @@ func Convert_v1_DevsyWorkspaceInstanceStopStatus_To_management_DevsyWorkspaceIns
 }
 
 func autoConvert_management_DevsyWorkspaceInstanceStopStatus_To_v1_DevsyWorkspaceInstanceStopStatus(in *management.DevsyWorkspaceInstanceStopStatus, out *DevsyWorkspaceInstanceStopStatus, s conversion.Scope) error {
-	out.TaskID = in.TaskID
+	*out = *(*DevsyWorkspaceInstanceStopStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6939,8 +6633,7 @@ func Convert_management_DevsyWorkspaceInstanceUpList_To_v1_DevsyWorkspaceInstanc
 }
 
 func autoConvert_v1_DevsyWorkspaceInstanceUpSpec_To_management_DevsyWorkspaceInstanceUpSpec(in *DevsyWorkspaceInstanceUpSpec, out *management.DevsyWorkspaceInstanceUpSpec, s conversion.Scope) error {
-	out.Debug = in.Debug
-	out.Options = in.Options
+	*out = *(*management.DevsyWorkspaceInstanceUpSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6950,8 +6643,7 @@ func Convert_v1_DevsyWorkspaceInstanceUpSpec_To_management_DevsyWorkspaceInstanc
 }
 
 func autoConvert_management_DevsyWorkspaceInstanceUpSpec_To_v1_DevsyWorkspaceInstanceUpSpec(in *management.DevsyWorkspaceInstanceUpSpec, out *DevsyWorkspaceInstanceUpSpec, s conversion.Scope) error {
-	out.Debug = in.Debug
-	out.Options = in.Options
+	*out = *(*DevsyWorkspaceInstanceUpSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6961,7 +6653,7 @@ func Convert_management_DevsyWorkspaceInstanceUpSpec_To_v1_DevsyWorkspaceInstanc
 }
 
 func autoConvert_v1_DevsyWorkspaceInstanceUpStatus_To_management_DevsyWorkspaceInstanceUpStatus(in *DevsyWorkspaceInstanceUpStatus, out *management.DevsyWorkspaceInstanceUpStatus, s conversion.Scope) error {
-	out.TaskID = in.TaskID
+	*out = *(*management.DevsyWorkspaceInstanceUpStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -6971,7 +6663,7 @@ func Convert_v1_DevsyWorkspaceInstanceUpStatus_To_management_DevsyWorkspaceInsta
 }
 
 func autoConvert_management_DevsyWorkspaceInstanceUpStatus_To_v1_DevsyWorkspaceInstanceUpStatus(in *management.DevsyWorkspaceInstanceUpStatus, out *DevsyWorkspaceInstanceUpStatus, s conversion.Scope) error {
-	out.TaskID = in.TaskID
+	*out = *(*DevsyWorkspaceInstanceUpStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7035,7 +6727,7 @@ func Convert_management_DevsyWorkspacePresetList_To_v1_DevsyWorkspacePresetList(
 }
 
 func autoConvert_v1_DevsyWorkspacePresetSpec_To_management_DevsyWorkspacePresetSpec(in *DevsyWorkspacePresetSpec, out *management.DevsyWorkspacePresetSpec, s conversion.Scope) error {
-	out.DevsyWorkspacePresetSpec = in.DevsyWorkspacePresetSpec
+	*out = *(*management.DevsyWorkspacePresetSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7045,7 +6737,7 @@ func Convert_v1_DevsyWorkspacePresetSpec_To_management_DevsyWorkspacePresetSpec(
 }
 
 func autoConvert_management_DevsyWorkspacePresetSpec_To_v1_DevsyWorkspacePresetSpec(in *management.DevsyWorkspacePresetSpec, out *DevsyWorkspacePresetSpec, s conversion.Scope) error {
-	out.DevsyWorkspacePresetSpec = in.DevsyWorkspacePresetSpec
+	*out = *(*DevsyWorkspacePresetSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7055,6 +6747,7 @@ func Convert_management_DevsyWorkspacePresetSpec_To_v1_DevsyWorkspacePresetSpec(
 }
 
 func autoConvert_v1_DevsyWorkspacePresetStatus_To_management_DevsyWorkspacePresetStatus(in *DevsyWorkspacePresetStatus, out *management.DevsyWorkspacePresetStatus, s conversion.Scope) error {
+	*out = *(*management.DevsyWorkspacePresetStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7064,6 +6757,7 @@ func Convert_v1_DevsyWorkspacePresetStatus_To_management_DevsyWorkspacePresetSta
 }
 
 func autoConvert_management_DevsyWorkspacePresetStatus_To_v1_DevsyWorkspacePresetStatus(in *management.DevsyWorkspacePresetStatus, out *DevsyWorkspacePresetStatus, s conversion.Scope) error {
+	*out = *(*DevsyWorkspacePresetStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7127,7 +6821,7 @@ func Convert_management_DevsyWorkspaceTemplateList_To_v1_DevsyWorkspaceTemplateL
 }
 
 func autoConvert_v1_DevsyWorkspaceTemplateSpec_To_management_DevsyWorkspaceTemplateSpec(in *DevsyWorkspaceTemplateSpec, out *management.DevsyWorkspaceTemplateSpec, s conversion.Scope) error {
-	out.DevsyWorkspaceTemplateSpec = in.DevsyWorkspaceTemplateSpec
+	*out = *(*management.DevsyWorkspaceTemplateSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7137,7 +6831,7 @@ func Convert_v1_DevsyWorkspaceTemplateSpec_To_management_DevsyWorkspaceTemplateS
 }
 
 func autoConvert_management_DevsyWorkspaceTemplateSpec_To_v1_DevsyWorkspaceTemplateSpec(in *management.DevsyWorkspaceTemplateSpec, out *DevsyWorkspaceTemplateSpec, s conversion.Scope) error {
-	out.DevsyWorkspaceTemplateSpec = in.DevsyWorkspaceTemplateSpec
+	*out = *(*DevsyWorkspaceTemplateSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7147,7 +6841,7 @@ func Convert_management_DevsyWorkspaceTemplateSpec_To_v1_DevsyWorkspaceTemplateS
 }
 
 func autoConvert_v1_DevsyWorkspaceTemplateStatus_To_management_DevsyWorkspaceTemplateStatus(in *DevsyWorkspaceTemplateStatus, out *management.DevsyWorkspaceTemplateStatus, s conversion.Scope) error {
-	out.DevsyWorkspaceTemplateStatus = in.DevsyWorkspaceTemplateStatus
+	*out = *(*management.DevsyWorkspaceTemplateStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7157,7 +6851,7 @@ func Convert_v1_DevsyWorkspaceTemplateStatus_To_management_DevsyWorkspaceTemplat
 }
 
 func autoConvert_management_DevsyWorkspaceTemplateStatus_To_v1_DevsyWorkspaceTemplateStatus(in *management.DevsyWorkspaceTemplateStatus, out *DevsyWorkspaceTemplateStatus, s conversion.Scope) error {
-	out.DevsyWorkspaceTemplateStatus = in.DevsyWorkspaceTemplateStatus
+	*out = *(*DevsyWorkspaceTemplateStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7221,8 +6915,7 @@ func Convert_management_DirectClusterEndpointTokenList_To_v1_DirectClusterEndpoi
 }
 
 func autoConvert_v1_DirectClusterEndpointTokenSpec_To_management_DirectClusterEndpointTokenSpec(in *DirectClusterEndpointTokenSpec, out *management.DirectClusterEndpointTokenSpec, s conversion.Scope) error {
-	out.TTL = in.TTL
-	out.Scope = (*storagev1.AccessKeyScope)(unsafe.Pointer(in.Scope))
+	*out = *(*management.DirectClusterEndpointTokenSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7232,8 +6925,7 @@ func Convert_v1_DirectClusterEndpointTokenSpec_To_management_DirectClusterEndpoi
 }
 
 func autoConvert_management_DirectClusterEndpointTokenSpec_To_v1_DirectClusterEndpointTokenSpec(in *management.DirectClusterEndpointTokenSpec, out *DirectClusterEndpointTokenSpec, s conversion.Scope) error {
-	out.TTL = in.TTL
-	out.Scope = (*storagev1.AccessKeyScope)(unsafe.Pointer(in.Scope))
+	*out = *(*DirectClusterEndpointTokenSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7243,7 +6935,7 @@ func Convert_management_DirectClusterEndpointTokenSpec_To_v1_DirectClusterEndpoi
 }
 
 func autoConvert_v1_DirectClusterEndpointTokenStatus_To_management_DirectClusterEndpointTokenStatus(in *DirectClusterEndpointTokenStatus, out *management.DirectClusterEndpointTokenStatus, s conversion.Scope) error {
-	out.Token = in.Token
+	*out = *(*management.DirectClusterEndpointTokenStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7253,7 +6945,7 @@ func Convert_v1_DirectClusterEndpointTokenStatus_To_management_DirectClusterEndp
 }
 
 func autoConvert_management_DirectClusterEndpointTokenStatus_To_v1_DirectClusterEndpointTokenStatus(in *management.DirectClusterEndpointTokenStatus, out *DirectClusterEndpointTokenStatus, s conversion.Scope) error {
-	out.Token = in.Token
+	*out = *(*DirectClusterEndpointTokenStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7317,6 +7009,7 @@ func Convert_management_EventList_To_v1_EventList(in *management.EventList, out 
 }
 
 func autoConvert_v1_EventSpec_To_management_EventSpec(in *EventSpec, out *management.EventSpec, s conversion.Scope) error {
+	*out = *(*management.EventSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7326,6 +7019,7 @@ func Convert_v1_EventSpec_To_management_EventSpec(in *EventSpec, out *management
 }
 
 func autoConvert_management_EventSpec_To_v1_EventSpec(in *management.EventSpec, out *EventSpec, s conversion.Scope) error {
+	*out = *(*EventSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7335,7 +7029,7 @@ func Convert_management_EventSpec_To_v1_EventSpec(in *management.EventSpec, out 
 }
 
 func autoConvert_v1_EventStatus_To_management_EventStatus(in *EventStatus, out *management.EventStatus, s conversion.Scope) error {
-	out.Event = in.Event
+	*out = *(*management.EventStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7345,7 +7039,7 @@ func Convert_v1_EventStatus_To_management_EventStatus(in *EventStatus, out *mana
 }
 
 func autoConvert_management_EventStatus_To_v1_EventStatus(in *management.EventStatus, out *EventStatus, s conversion.Scope) error {
-	out.Event = in.Event
+	*out = *(*EventStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7409,6 +7103,7 @@ func Convert_management_FeatureList_To_v1_FeatureList(in *management.FeatureList
 }
 
 func autoConvert_v1_FeatureSpec_To_management_FeatureSpec(in *FeatureSpec, out *management.FeatureSpec, s conversion.Scope) error {
+	*out = *(*management.FeatureSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7418,6 +7113,7 @@ func Convert_v1_FeatureSpec_To_management_FeatureSpec(in *FeatureSpec, out *mana
 }
 
 func autoConvert_management_FeatureSpec_To_v1_FeatureSpec(in *management.FeatureSpec, out *FeatureSpec, s conversion.Scope) error {
+	*out = *(*FeatureSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7427,9 +7123,7 @@ func Convert_management_FeatureSpec_To_v1_FeatureSpec(in *management.FeatureSpec
 }
 
 func autoConvert_v1_FeatureStatus_To_management_FeatureStatus(in *FeatureStatus, out *management.FeatureStatus, s conversion.Scope) error {
-	out.Feature = in.Feature
-	out.Internal = in.Internal
-	out.Used = in.Used
+	*out = *(*management.FeatureStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7439,9 +7133,7 @@ func Convert_v1_FeatureStatus_To_management_FeatureStatus(in *FeatureStatus, out
 }
 
 func autoConvert_management_FeatureStatus_To_v1_FeatureStatus(in *management.FeatureStatus, out *FeatureStatus, s conversion.Scope) error {
-	out.Feature = in.Feature
-	out.Internal = in.Internal
-	out.Used = in.Used
+	*out = *(*FeatureStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7451,9 +7143,7 @@ func Convert_management_FeatureStatus_To_v1_FeatureStatus(in *management.Feature
 }
 
 func autoConvert_v1_GroupResources_To_management_GroupResources(in *GroupResources, out *management.GroupResources, s conversion.Scope) error {
-	out.Group = in.Group
-	out.Resources = *(*[]string)(unsafe.Pointer(&in.Resources))
-	out.ResourceNames = *(*[]string)(unsafe.Pointer(&in.ResourceNames))
+	*out = *(*management.GroupResources)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7463,9 +7153,7 @@ func Convert_v1_GroupResources_To_management_GroupResources(in *GroupResources, 
 }
 
 func autoConvert_management_GroupResources_To_v1_GroupResources(in *management.GroupResources, out *GroupResources, s conversion.Scope) error {
-	out.Group = in.Group
-	out.Resources = *(*[]string)(unsafe.Pointer(&in.Resources))
-	out.ResourceNames = *(*[]string)(unsafe.Pointer(&in.ResourceNames))
+	*out = *(*GroupResources)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7475,9 +7163,7 @@ func Convert_management_GroupResources_To_v1_GroupResources(in *management.Group
 }
 
 func autoConvert_v1_ImageBuilder_To_management_ImageBuilder(in *ImageBuilder, out *management.ImageBuilder, s conversion.Scope) error {
-	out.Enabled = (*bool)(unsafe.Pointer(in.Enabled))
-	out.Replicas = (*int32)(unsafe.Pointer(in.Replicas))
-	out.Resources = (*corev1.ResourceRequirements)(unsafe.Pointer(in.Resources))
+	*out = *(*management.ImageBuilder)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7487,9 +7173,7 @@ func Convert_v1_ImageBuilder_To_management_ImageBuilder(in *ImageBuilder, out *m
 }
 
 func autoConvert_management_ImageBuilder_To_v1_ImageBuilder(in *management.ImageBuilder, out *ImageBuilder, s conversion.Scope) error {
-	out.Enabled = (*bool)(unsafe.Pointer(in.Enabled))
-	out.Replicas = (*int32)(unsafe.Pointer(in.Replicas))
-	out.Resources = (*corev1.ResourceRequirements)(unsafe.Pointer(in.Resources))
+	*out = *(*ImageBuilder)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7553,8 +7237,7 @@ func Convert_management_IngressAuthTokenList_To_v1_IngressAuthTokenList(in *mana
 }
 
 func autoConvert_v1_IngressAuthTokenSpec_To_management_IngressAuthTokenSpec(in *IngressAuthTokenSpec, out *management.IngressAuthTokenSpec, s conversion.Scope) error {
-	out.Host = in.Host
-	out.Signature = in.Signature
+	*out = *(*management.IngressAuthTokenSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7564,8 +7247,7 @@ func Convert_v1_IngressAuthTokenSpec_To_management_IngressAuthTokenSpec(in *Ingr
 }
 
 func autoConvert_management_IngressAuthTokenSpec_To_v1_IngressAuthTokenSpec(in *management.IngressAuthTokenSpec, out *IngressAuthTokenSpec, s conversion.Scope) error {
-	out.Host = in.Host
-	out.Signature = in.Signature
+	*out = *(*IngressAuthTokenSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7575,7 +7257,7 @@ func Convert_management_IngressAuthTokenSpec_To_v1_IngressAuthTokenSpec(in *mana
 }
 
 func autoConvert_v1_IngressAuthTokenStatus_To_management_IngressAuthTokenStatus(in *IngressAuthTokenStatus, out *management.IngressAuthTokenStatus, s conversion.Scope) error {
-	out.Token = in.Token
+	*out = *(*management.IngressAuthTokenStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7585,7 +7267,7 @@ func Convert_v1_IngressAuthTokenStatus_To_management_IngressAuthTokenStatus(in *
 }
 
 func autoConvert_management_IngressAuthTokenStatus_To_v1_IngressAuthTokenStatus(in *management.IngressAuthTokenStatus, out *IngressAuthTokenStatus, s conversion.Scope) error {
-	out.Token = in.Token
+	*out = *(*IngressAuthTokenStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7649,38 +7331,7 @@ func Convert_management_KioskList_To_v1_KioskList(in *management.KioskList, out 
 }
 
 func autoConvert_v1_KioskSpec_To_management_KioskSpec(in *KioskSpec, out *management.KioskSpec, s conversion.Scope) error {
-	out.HelmRelease = in.HelmRelease
-	out.SleepModeConfig = in.SleepModeConfig
-	out.ChartInfo = in.ChartInfo
-	out.StorageClusterQuota = in.StorageClusterQuota
-	out.UISettings = in.UISettings
-	if err := Convert_v1_License_To_management_License(&in.License, &out.License, s); err != nil {
-		return err
-	}
-	if err := Convert_v1_NodeProviderBCMNodeWithResources_To_management_NodeProviderBCMNodeWithResources(&in.NodeProviderBCMNodeWithResources, &out.NodeProviderBCMNodeWithResources, s); err != nil {
-		return err
-	}
-	if err := Convert_v1_NodeProviderBCMGetResourcesResult_To_management_NodeProviderBCMGetResourcesResult(&in.NodeProviderBCMGetResourcesResult, &out.NodeProviderBCMGetResourcesResult, s); err != nil {
-		return err
-	}
-	if err := Convert_v1_NodeProviderBCMTestConnectionResult_To_management_NodeProviderBCMTestConnectionResult(&in.NodeProviderBCMTestConnectionResult, &out.NodeProviderBCMTestConnectionResult, s); err != nil {
-		return err
-	}
-	if err := Convert_v1_NodeProviderCalculateCostResult_To_management_NodeProviderCalculateCostResult(&in.NodeProviderCalculateCostResult, &out.NodeProviderCalculateCostResult, s); err != nil {
-		return err
-	}
-	if err := Convert_v1_NodeProviderTerraformValidateResult_To_management_NodeProviderTerraformValidateResult(&in.NodeProviderTerraformValidateResult, &out.NodeProviderTerraformValidateResult, s); err != nil {
-		return err
-	}
-	if err := Convert_v1_NodeProviderExecResult_To_management_NodeProviderExecResult(&in.NodeProviderExecResult, &out.NodeProviderExecResult, s); err != nil {
-		return err
-	}
-	if err := Convert_v1_NodeClaimData_To_management_NodeClaimData(&in.NodeClaimData, &out.NodeClaimData, s); err != nil {
-		return err
-	}
-	if err := Convert_v1_NodeEnvironmentData_To_management_NodeEnvironmentData(&in.NodeEnvironmentData, &out.NodeEnvironmentData, s); err != nil {
-		return err
-	}
+	*out = *(*management.KioskSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7690,38 +7341,7 @@ func Convert_v1_KioskSpec_To_management_KioskSpec(in *KioskSpec, out *management
 }
 
 func autoConvert_management_KioskSpec_To_v1_KioskSpec(in *management.KioskSpec, out *KioskSpec, s conversion.Scope) error {
-	out.HelmRelease = in.HelmRelease
-	out.SleepModeConfig = in.SleepModeConfig
-	out.ChartInfo = in.ChartInfo
-	out.StorageClusterQuota = in.StorageClusterQuota
-	out.UISettings = in.UISettings
-	if err := Convert_management_License_To_v1_License(&in.License, &out.License, s); err != nil {
-		return err
-	}
-	if err := Convert_management_NodeProviderBCMNodeWithResources_To_v1_NodeProviderBCMNodeWithResources(&in.NodeProviderBCMNodeWithResources, &out.NodeProviderBCMNodeWithResources, s); err != nil {
-		return err
-	}
-	if err := Convert_management_NodeProviderBCMGetResourcesResult_To_v1_NodeProviderBCMGetResourcesResult(&in.NodeProviderBCMGetResourcesResult, &out.NodeProviderBCMGetResourcesResult, s); err != nil {
-		return err
-	}
-	if err := Convert_management_NodeProviderBCMTestConnectionResult_To_v1_NodeProviderBCMTestConnectionResult(&in.NodeProviderBCMTestConnectionResult, &out.NodeProviderBCMTestConnectionResult, s); err != nil {
-		return err
-	}
-	if err := Convert_management_NodeProviderCalculateCostResult_To_v1_NodeProviderCalculateCostResult(&in.NodeProviderCalculateCostResult, &out.NodeProviderCalculateCostResult, s); err != nil {
-		return err
-	}
-	if err := Convert_management_NodeProviderTerraformValidateResult_To_v1_NodeProviderTerraformValidateResult(&in.NodeProviderTerraformValidateResult, &out.NodeProviderTerraformValidateResult, s); err != nil {
-		return err
-	}
-	if err := Convert_management_NodeProviderExecResult_To_v1_NodeProviderExecResult(&in.NodeProviderExecResult, &out.NodeProviderExecResult, s); err != nil {
-		return err
-	}
-	if err := Convert_management_NodeClaimData_To_v1_NodeClaimData(&in.NodeClaimData, &out.NodeClaimData, s); err != nil {
-		return err
-	}
-	if err := Convert_management_NodeEnvironmentData_To_v1_NodeEnvironmentData(&in.NodeEnvironmentData, &out.NodeEnvironmentData, s); err != nil {
-		return err
-	}
+	*out = *(*KioskSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7731,6 +7351,7 @@ func Convert_management_KioskSpec_To_v1_KioskSpec(in *management.KioskSpec, out 
 }
 
 func autoConvert_v1_KioskStatus_To_management_KioskStatus(in *KioskStatus, out *management.KioskStatus, s conversion.Scope) error {
+	*out = *(*management.KioskStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7740,6 +7361,7 @@ func Convert_v1_KioskStatus_To_management_KioskStatus(in *KioskStatus, out *mana
 }
 
 func autoConvert_management_KioskStatus_To_v1_KioskStatus(in *management.KioskStatus, out *KioskStatus, s conversion.Scope) error {
+	*out = *(*KioskStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7857,8 +7479,7 @@ func Convert_management_LicenseRequestList_To_v1_LicenseRequestList(in *manageme
 }
 
 func autoConvert_v1_LicenseRequestSpec_To_management_LicenseRequestSpec(in *LicenseRequestSpec, out *management.LicenseRequestSpec, s conversion.Scope) error {
-	out.URL = in.URL
-	out.Input = in.Input
+	*out = *(*management.LicenseRequestSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7868,8 +7489,7 @@ func Convert_v1_LicenseRequestSpec_To_management_LicenseRequestSpec(in *LicenseR
 }
 
 func autoConvert_management_LicenseRequestSpec_To_v1_LicenseRequestSpec(in *management.LicenseRequestSpec, out *LicenseRequestSpec, s conversion.Scope) error {
-	out.URL = in.URL
-	out.Input = in.Input
+	*out = *(*LicenseRequestSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7879,7 +7499,7 @@ func Convert_management_LicenseRequestSpec_To_v1_LicenseRequestSpec(in *manageme
 }
 
 func autoConvert_v1_LicenseRequestStatus_To_management_LicenseRequestStatus(in *LicenseRequestStatus, out *management.LicenseRequestStatus, s conversion.Scope) error {
-	out.Output = (*licenseapi.GenericRequestOutput)(unsafe.Pointer(in.Output))
+	*out = *(*management.LicenseRequestStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7889,7 +7509,7 @@ func Convert_v1_LicenseRequestStatus_To_management_LicenseRequestStatus(in *Lice
 }
 
 func autoConvert_management_LicenseRequestStatus_To_v1_LicenseRequestStatus(in *management.LicenseRequestStatus, out *LicenseRequestStatus, s conversion.Scope) error {
-	out.Output = (*licenseapi.GenericRequestOutput)(unsafe.Pointer(in.Output))
+	*out = *(*LicenseRequestStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7899,6 +7519,7 @@ func Convert_management_LicenseRequestStatus_To_v1_LicenseRequestStatus(in *mana
 }
 
 func autoConvert_v1_LicenseSpec_To_management_LicenseSpec(in *LicenseSpec, out *management.LicenseSpec, s conversion.Scope) error {
+	*out = *(*management.LicenseSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7908,6 +7529,7 @@ func Convert_v1_LicenseSpec_To_management_LicenseSpec(in *LicenseSpec, out *mana
 }
 
 func autoConvert_management_LicenseSpec_To_v1_LicenseSpec(in *management.LicenseSpec, out *LicenseSpec, s conversion.Scope) error {
+	*out = *(*LicenseSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7917,9 +7539,7 @@ func Convert_management_LicenseSpec_To_v1_LicenseSpec(in *management.LicenseSpec
 }
 
 func autoConvert_v1_LicenseStatus_To_management_LicenseStatus(in *LicenseStatus, out *management.LicenseStatus, s conversion.Scope) error {
-	out.License = (*licenseapi.License)(unsafe.Pointer(in.License))
-	out.ResourceUsage = *(*map[string]licenseapi.ResourceCount)(unsafe.Pointer(&in.ResourceUsage))
-	out.PlatformDatabase = (*licenseapi.PlatformDatabase)(unsafe.Pointer(in.PlatformDatabase))
+	*out = *(*management.LicenseStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7929,9 +7549,7 @@ func Convert_v1_LicenseStatus_To_management_LicenseStatus(in *LicenseStatus, out
 }
 
 func autoConvert_management_LicenseStatus_To_v1_LicenseStatus(in *management.LicenseStatus, out *LicenseStatus, s conversion.Scope) error {
-	out.License = (*licenseapi.License)(unsafe.Pointer(in.License))
-	out.ResourceUsage = *(*map[string]licenseapi.ResourceCount)(unsafe.Pointer(&in.ResourceUsage))
-	out.PlatformDatabase = (*licenseapi.PlatformDatabase)(unsafe.Pointer(in.PlatformDatabase))
+	*out = *(*LicenseStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -7995,8 +7613,7 @@ func Convert_management_LicenseTokenList_To_v1_LicenseTokenList(in *management.L
 }
 
 func autoConvert_v1_LicenseTokenSpec_To_management_LicenseTokenSpec(in *LicenseTokenSpec, out *management.LicenseTokenSpec, s conversion.Scope) error {
-	out.URL = in.URL
-	out.Payload = in.Payload
+	*out = *(*management.LicenseTokenSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8006,8 +7623,7 @@ func Convert_v1_LicenseTokenSpec_To_management_LicenseTokenSpec(in *LicenseToken
 }
 
 func autoConvert_management_LicenseTokenSpec_To_v1_LicenseTokenSpec(in *management.LicenseTokenSpec, out *LicenseTokenSpec, s conversion.Scope) error {
-	out.URL = in.URL
-	out.Payload = in.Payload
+	*out = *(*LicenseTokenSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8017,7 +7633,7 @@ func Convert_management_LicenseTokenSpec_To_v1_LicenseTokenSpec(in *management.L
 }
 
 func autoConvert_v1_LicenseTokenStatus_To_management_LicenseTokenStatus(in *LicenseTokenStatus, out *management.LicenseTokenStatus, s conversion.Scope) error {
-	out.Token = (*licenseapi.InstanceTokenAuth)(unsafe.Pointer(in.Token))
+	*out = *(*management.LicenseTokenStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8027,7 +7643,7 @@ func Convert_v1_LicenseTokenStatus_To_management_LicenseTokenStatus(in *LicenseT
 }
 
 func autoConvert_management_LicenseTokenStatus_To_v1_LicenseTokenStatus(in *management.LicenseTokenStatus, out *LicenseTokenStatus, s conversion.Scope) error {
-	out.Token = (*licenseapi.InstanceTokenAuth)(unsafe.Pointer(in.Token))
+	*out = *(*LicenseTokenStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8037,8 +7653,7 @@ func Convert_management_LicenseTokenStatus_To_v1_LicenseTokenStatus(in *manageme
 }
 
 func autoConvert_v1_MaintenanceWindow_To_management_MaintenanceWindow(in *MaintenanceWindow, out *management.MaintenanceWindow, s conversion.Scope) error {
-	out.DayOfWeek = in.DayOfWeek
-	out.TimeWindow = in.TimeWindow
+	*out = *(*management.MaintenanceWindow)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8048,8 +7663,7 @@ func Convert_v1_MaintenanceWindow_To_management_MaintenanceWindow(in *Maintenanc
 }
 
 func autoConvert_management_MaintenanceWindow_To_v1_MaintenanceWindow(in *management.MaintenanceWindow, out *MaintenanceWindow, s conversion.Scope) error {
-	out.DayOfWeek = in.DayOfWeek
-	out.TimeWindow = in.TimeWindow
+	*out = *(*MaintenanceWindow)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8059,12 +7673,7 @@ func Convert_management_MaintenanceWindow_To_v1_MaintenanceWindow(in *management
 }
 
 func autoConvert_v1_ManagementRole_To_management_ManagementRole(in *ManagementRole, out *management.ManagementRole, s conversion.Scope) error {
-	if err := Convert_v1_ObjectName_To_management_ObjectName(&in.ObjectName, &out.ObjectName, s); err != nil {
-		return err
-	}
-	if err := Convert_v1_AssignedVia_To_management_AssignedVia(&in.AssignedVia, &out.AssignedVia, s); err != nil {
-		return err
-	}
+	*out = *(*management.ManagementRole)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8074,12 +7683,7 @@ func Convert_v1_ManagementRole_To_management_ManagementRole(in *ManagementRole, 
 }
 
 func autoConvert_management_ManagementRole_To_v1_ManagementRole(in *management.ManagementRole, out *ManagementRole, s conversion.Scope) error {
-	if err := Convert_management_ObjectName_To_v1_ObjectName(&in.ObjectName, &out.ObjectName, s); err != nil {
-		return err
-	}
-	if err := Convert_management_AssignedVia_To_v1_AssignedVia(&in.AssignedVia, &out.AssignedVia, s); err != nil {
-		return err
-	}
+	*out = *(*ManagementRole)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8167,7 +7771,7 @@ func Convert_management_NodeClaimList_To_v1_NodeClaimList(in *management.NodeCla
 }
 
 func autoConvert_v1_NodeClaimSpec_To_management_NodeClaimSpec(in *NodeClaimSpec, out *management.NodeClaimSpec, s conversion.Scope) error {
-	out.NodeClaimSpec = in.NodeClaimSpec
+	*out = *(*management.NodeClaimSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8177,7 +7781,7 @@ func Convert_v1_NodeClaimSpec_To_management_NodeClaimSpec(in *NodeClaimSpec, out
 }
 
 func autoConvert_management_NodeClaimSpec_To_v1_NodeClaimSpec(in *management.NodeClaimSpec, out *NodeClaimSpec, s conversion.Scope) error {
-	out.NodeClaimSpec = in.NodeClaimSpec
+	*out = *(*NodeClaimSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8187,7 +7791,7 @@ func Convert_management_NodeClaimSpec_To_v1_NodeClaimSpec(in *management.NodeCla
 }
 
 func autoConvert_v1_NodeClaimStatus_To_management_NodeClaimStatus(in *NodeClaimStatus, out *management.NodeClaimStatus, s conversion.Scope) error {
-	out.NodeClaimStatus = in.NodeClaimStatus
+	*out = *(*management.NodeClaimStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8197,7 +7801,7 @@ func Convert_v1_NodeClaimStatus_To_management_NodeClaimStatus(in *NodeClaimStatu
 }
 
 func autoConvert_management_NodeClaimStatus_To_v1_NodeClaimStatus(in *management.NodeClaimStatus, out *NodeClaimStatus, s conversion.Scope) error {
-	out.NodeClaimStatus = in.NodeClaimStatus
+	*out = *(*NodeClaimStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8285,7 +7889,7 @@ func Convert_management_NodeEnvironmentList_To_v1_NodeEnvironmentList(in *manage
 }
 
 func autoConvert_v1_NodeEnvironmentSpec_To_management_NodeEnvironmentSpec(in *NodeEnvironmentSpec, out *management.NodeEnvironmentSpec, s conversion.Scope) error {
-	out.NodeEnvironmentSpec = in.NodeEnvironmentSpec
+	*out = *(*management.NodeEnvironmentSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8295,7 +7899,7 @@ func Convert_v1_NodeEnvironmentSpec_To_management_NodeEnvironmentSpec(in *NodeEn
 }
 
 func autoConvert_management_NodeEnvironmentSpec_To_v1_NodeEnvironmentSpec(in *management.NodeEnvironmentSpec, out *NodeEnvironmentSpec, s conversion.Scope) error {
-	out.NodeEnvironmentSpec = in.NodeEnvironmentSpec
+	*out = *(*NodeEnvironmentSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8305,7 +7909,7 @@ func Convert_management_NodeEnvironmentSpec_To_v1_NodeEnvironmentSpec(in *manage
 }
 
 func autoConvert_v1_NodeEnvironmentStatus_To_management_NodeEnvironmentStatus(in *NodeEnvironmentStatus, out *management.NodeEnvironmentStatus, s conversion.Scope) error {
-	out.NodeEnvironmentStatus = in.NodeEnvironmentStatus
+	*out = *(*management.NodeEnvironmentStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8315,7 +7919,7 @@ func Convert_v1_NodeEnvironmentStatus_To_management_NodeEnvironmentStatus(in *No
 }
 
 func autoConvert_management_NodeEnvironmentStatus_To_v1_NodeEnvironmentStatus(in *management.NodeEnvironmentStatus, out *NodeEnvironmentStatus, s conversion.Scope) error {
-	out.NodeEnvironmentStatus = in.NodeEnvironmentStatus
+	*out = *(*NodeEnvironmentStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8357,8 +7961,7 @@ func Convert_management_NodeProvider_To_v1_NodeProvider(in *management.NodeProvi
 }
 
 func autoConvert_v1_NodeProviderBCMGetResourcesResult_To_management_NodeProviderBCMGetResourcesResult(in *NodeProviderBCMGetResourcesResult, out *management.NodeProviderBCMGetResourcesResult, s conversion.Scope) error {
-	out.Nodes = *(*[]management.NodeProviderBCMNodeWithResources)(unsafe.Pointer(&in.Nodes))
-	out.NodeGroups = *(*[]management.NodeProviderBCMNodeGroup)(unsafe.Pointer(&in.NodeGroups))
+	*out = *(*management.NodeProviderBCMGetResourcesResult)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8368,8 +7971,7 @@ func Convert_v1_NodeProviderBCMGetResourcesResult_To_management_NodeProviderBCMG
 }
 
 func autoConvert_management_NodeProviderBCMGetResourcesResult_To_v1_NodeProviderBCMGetResourcesResult(in *management.NodeProviderBCMGetResourcesResult, out *NodeProviderBCMGetResourcesResult, s conversion.Scope) error {
-	out.Nodes = *(*[]NodeProviderBCMNodeWithResources)(unsafe.Pointer(&in.Nodes))
-	out.NodeGroups = *(*[]NodeProviderBCMNodeGroup)(unsafe.Pointer(&in.NodeGroups))
+	*out = *(*NodeProviderBCMGetResourcesResult)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8379,8 +7981,7 @@ func Convert_management_NodeProviderBCMGetResourcesResult_To_v1_NodeProviderBCMG
 }
 
 func autoConvert_v1_NodeProviderBCMNodeGroup_To_management_NodeProviderBCMNodeGroup(in *NodeProviderBCMNodeGroup, out *management.NodeProviderBCMNodeGroup, s conversion.Scope) error {
-	out.Name = in.Name
-	out.Nodes = *(*[]string)(unsafe.Pointer(&in.Nodes))
+	*out = *(*management.NodeProviderBCMNodeGroup)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8390,8 +7991,7 @@ func Convert_v1_NodeProviderBCMNodeGroup_To_management_NodeProviderBCMNodeGroup(
 }
 
 func autoConvert_management_NodeProviderBCMNodeGroup_To_v1_NodeProviderBCMNodeGroup(in *management.NodeProviderBCMNodeGroup, out *NodeProviderBCMNodeGroup, s conversion.Scope) error {
-	out.Name = in.Name
-	out.Nodes = *(*[]string)(unsafe.Pointer(&in.Nodes))
+	*out = *(*NodeProviderBCMNodeGroup)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8401,8 +8001,7 @@ func Convert_management_NodeProviderBCMNodeGroup_To_v1_NodeProviderBCMNodeGroup(
 }
 
 func autoConvert_v1_NodeProviderBCMNodeWithResources_To_management_NodeProviderBCMNodeWithResources(in *NodeProviderBCMNodeWithResources, out *management.NodeProviderBCMNodeWithResources, s conversion.Scope) error {
-	out.Name = in.Name
-	out.Resources = (*corev1.ResourceList)(unsafe.Pointer(in.Resources))
+	*out = *(*management.NodeProviderBCMNodeWithResources)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8412,8 +8011,7 @@ func Convert_v1_NodeProviderBCMNodeWithResources_To_management_NodeProviderBCMNo
 }
 
 func autoConvert_management_NodeProviderBCMNodeWithResources_To_v1_NodeProviderBCMNodeWithResources(in *management.NodeProviderBCMNodeWithResources, out *NodeProviderBCMNodeWithResources, s conversion.Scope) error {
-	out.Name = in.Name
-	out.Resources = (*corev1.ResourceList)(unsafe.Pointer(in.Resources))
+	*out = *(*NodeProviderBCMNodeWithResources)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8423,8 +8021,7 @@ func Convert_management_NodeProviderBCMNodeWithResources_To_v1_NodeProviderBCMNo
 }
 
 func autoConvert_v1_NodeProviderBCMTestConnectionResult_To_management_NodeProviderBCMTestConnectionResult(in *NodeProviderBCMTestConnectionResult, out *management.NodeProviderBCMTestConnectionResult, s conversion.Scope) error {
-	out.Success = in.Success
-	out.Message = in.Message
+	*out = *(*management.NodeProviderBCMTestConnectionResult)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8434,8 +8031,7 @@ func Convert_v1_NodeProviderBCMTestConnectionResult_To_management_NodeProviderBC
 }
 
 func autoConvert_management_NodeProviderBCMTestConnectionResult_To_v1_NodeProviderBCMTestConnectionResult(in *management.NodeProviderBCMTestConnectionResult, out *NodeProviderBCMTestConnectionResult, s conversion.Scope) error {
-	out.Success = in.Success
-	out.Message = in.Message
+	*out = *(*NodeProviderBCMTestConnectionResult)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8445,7 +8041,7 @@ func Convert_management_NodeProviderBCMTestConnectionResult_To_v1_NodeProviderBC
 }
 
 func autoConvert_v1_NodeProviderCalculateCostResult_To_management_NodeProviderCalculateCostResult(in *NodeProviderCalculateCostResult, out *management.NodeProviderCalculateCostResult, s conversion.Scope) error {
-	out.Cost = in.Cost
+	*out = *(*management.NodeProviderCalculateCostResult)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8455,7 +8051,7 @@ func Convert_v1_NodeProviderCalculateCostResult_To_management_NodeProviderCalcul
 }
 
 func autoConvert_management_NodeProviderCalculateCostResult_To_v1_NodeProviderCalculateCostResult(in *management.NodeProviderCalculateCostResult, out *NodeProviderCalculateCostResult, s conversion.Scope) error {
-	out.Cost = in.Cost
+	*out = *(*NodeProviderCalculateCostResult)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8519,8 +8115,7 @@ func Convert_management_NodeProviderExecList_To_v1_NodeProviderExecList(in *mana
 }
 
 func autoConvert_v1_NodeProviderExecResult_To_management_NodeProviderExecResult(in *NodeProviderExecResult, out *management.NodeProviderExecResult, s conversion.Scope) error {
-	out.Success = in.Success
-	out.Message = in.Message
+	*out = *(*management.NodeProviderExecResult)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8530,8 +8125,7 @@ func Convert_v1_NodeProviderExecResult_To_management_NodeProviderExecResult(in *
 }
 
 func autoConvert_management_NodeProviderExecResult_To_v1_NodeProviderExecResult(in *management.NodeProviderExecResult, out *NodeProviderExecResult, s conversion.Scope) error {
-	out.Success = in.Success
-	out.Message = in.Message
+	*out = *(*NodeProviderExecResult)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8541,8 +8135,7 @@ func Convert_management_NodeProviderExecResult_To_v1_NodeProviderExecResult(in *
 }
 
 func autoConvert_v1_NodeProviderExecSpec_To_management_NodeProviderExecSpec(in *NodeProviderExecSpec, out *management.NodeProviderExecSpec, s conversion.Scope) error {
-	out.Command = in.Command
-	out.Args = in.Args
+	*out = *(*management.NodeProviderExecSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8552,8 +8145,7 @@ func Convert_v1_NodeProviderExecSpec_To_management_NodeProviderExecSpec(in *Node
 }
 
 func autoConvert_management_NodeProviderExecSpec_To_v1_NodeProviderExecSpec(in *management.NodeProviderExecSpec, out *NodeProviderExecSpec, s conversion.Scope) error {
-	out.Command = in.Command
-	out.Args = in.Args
+	*out = *(*NodeProviderExecSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8563,7 +8155,7 @@ func Convert_management_NodeProviderExecSpec_To_v1_NodeProviderExecSpec(in *mana
 }
 
 func autoConvert_v1_NodeProviderExecStatus_To_management_NodeProviderExecStatus(in *NodeProviderExecStatus, out *management.NodeProviderExecStatus, s conversion.Scope) error {
-	out.Result = in.Result
+	*out = *(*management.NodeProviderExecStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8573,7 +8165,7 @@ func Convert_v1_NodeProviderExecStatus_To_management_NodeProviderExecStatus(in *
 }
 
 func autoConvert_management_NodeProviderExecStatus_To_v1_NodeProviderExecStatus(in *management.NodeProviderExecStatus, out *NodeProviderExecStatus, s conversion.Scope) error {
-	out.Result = in.Result
+	*out = *(*NodeProviderExecStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8605,7 +8197,7 @@ func Convert_management_NodeProviderList_To_v1_NodeProviderList(in *management.N
 }
 
 func autoConvert_v1_NodeProviderSpec_To_management_NodeProviderSpec(in *NodeProviderSpec, out *management.NodeProviderSpec, s conversion.Scope) error {
-	out.NodeProviderSpec = in.NodeProviderSpec
+	*out = *(*management.NodeProviderSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8615,7 +8207,7 @@ func Convert_v1_NodeProviderSpec_To_management_NodeProviderSpec(in *NodeProvider
 }
 
 func autoConvert_management_NodeProviderSpec_To_v1_NodeProviderSpec(in *management.NodeProviderSpec, out *NodeProviderSpec, s conversion.Scope) error {
-	out.NodeProviderSpec = in.NodeProviderSpec
+	*out = *(*NodeProviderSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8625,7 +8217,7 @@ func Convert_management_NodeProviderSpec_To_v1_NodeProviderSpec(in *management.N
 }
 
 func autoConvert_v1_NodeProviderStatus_To_management_NodeProviderStatus(in *NodeProviderStatus, out *management.NodeProviderStatus, s conversion.Scope) error {
-	out.NodeProviderStatus = in.NodeProviderStatus
+	*out = *(*management.NodeProviderStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8635,7 +8227,7 @@ func Convert_v1_NodeProviderStatus_To_management_NodeProviderStatus(in *NodeProv
 }
 
 func autoConvert_management_NodeProviderStatus_To_v1_NodeProviderStatus(in *management.NodeProviderStatus, out *NodeProviderStatus, s conversion.Scope) error {
-	out.NodeProviderStatus = in.NodeProviderStatus
+	*out = *(*NodeProviderStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8645,8 +8237,7 @@ func Convert_management_NodeProviderStatus_To_v1_NodeProviderStatus(in *manageme
 }
 
 func autoConvert_v1_NodeProviderTerraformValidateResult_To_management_NodeProviderTerraformValidateResult(in *NodeProviderTerraformValidateResult, out *management.NodeProviderTerraformValidateResult, s conversion.Scope) error {
-	out.Success = in.Success
-	out.Output = in.Output
+	*out = *(*management.NodeProviderTerraformValidateResult)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8656,8 +8247,7 @@ func Convert_v1_NodeProviderTerraformValidateResult_To_management_NodeProviderTe
 }
 
 func autoConvert_management_NodeProviderTerraformValidateResult_To_v1_NodeProviderTerraformValidateResult(in *management.NodeProviderTerraformValidateResult, out *NodeProviderTerraformValidateResult, s conversion.Scope) error {
-	out.Success = in.Success
-	out.Output = in.Output
+	*out = *(*NodeProviderTerraformValidateResult)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8721,7 +8311,7 @@ func Convert_management_NodeTypeList_To_v1_NodeTypeList(in *management.NodeTypeL
 }
 
 func autoConvert_v1_NodeTypeSpec_To_management_NodeTypeSpec(in *NodeTypeSpec, out *management.NodeTypeSpec, s conversion.Scope) error {
-	out.NodeTypeSpec = in.NodeTypeSpec
+	*out = *(*management.NodeTypeSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8731,7 +8321,7 @@ func Convert_v1_NodeTypeSpec_To_management_NodeTypeSpec(in *NodeTypeSpec, out *m
 }
 
 func autoConvert_management_NodeTypeSpec_To_v1_NodeTypeSpec(in *management.NodeTypeSpec, out *NodeTypeSpec, s conversion.Scope) error {
-	out.NodeTypeSpec = in.NodeTypeSpec
+	*out = *(*NodeTypeSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8741,7 +8331,7 @@ func Convert_management_NodeTypeSpec_To_v1_NodeTypeSpec(in *management.NodeTypeS
 }
 
 func autoConvert_v1_NodeTypeStatus_To_management_NodeTypeStatus(in *NodeTypeStatus, out *management.NodeTypeStatus, s conversion.Scope) error {
-	out.NodeTypeStatus = in.NodeTypeStatus
+	*out = *(*management.NodeTypeStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8751,7 +8341,7 @@ func Convert_v1_NodeTypeStatus_To_management_NodeTypeStatus(in *NodeTypeStatus, 
 }
 
 func autoConvert_management_NodeTypeStatus_To_v1_NodeTypeStatus(in *management.NodeTypeStatus, out *NodeTypeStatus, s conversion.Scope) error {
-	out.NodeTypeStatus = in.NodeTypeStatus
+	*out = *(*NodeTypeStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8761,9 +8351,7 @@ func Convert_management_NodeTypeStatus_To_v1_NodeTypeStatus(in *management.NodeT
 }
 
 func autoConvert_v1_OIDC_To_management_OIDC(in *OIDC, out *management.OIDC, s conversion.Scope) error {
-	out.Enabled = in.Enabled
-	out.WildcardRedirect = in.WildcardRedirect
-	out.Clients = *(*[]management.OIDCClientSpec)(unsafe.Pointer(&in.Clients))
+	*out = *(*management.OIDC)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8773,9 +8361,7 @@ func Convert_v1_OIDC_To_management_OIDC(in *OIDC, out *management.OIDC, s conver
 }
 
 func autoConvert_management_OIDC_To_v1_OIDC(in *management.OIDC, out *OIDC, s conversion.Scope) error {
-	out.Enabled = in.Enabled
-	out.WildcardRedirect = in.WildcardRedirect
-	out.Clients = *(*[]OIDCClientSpec)(unsafe.Pointer(&in.Clients))
+	*out = *(*OIDC)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8839,10 +8425,7 @@ func Convert_management_OIDCClientList_To_v1_OIDCClientList(in *management.OIDCC
 }
 
 func autoConvert_v1_OIDCClientSpec_To_management_OIDCClientSpec(in *OIDCClientSpec, out *management.OIDCClientSpec, s conversion.Scope) error {
-	out.Name = in.Name
-	out.ClientID = in.ClientID
-	out.ClientSecret = in.ClientSecret
-	out.RedirectURIs = *(*[]string)(unsafe.Pointer(&in.RedirectURIs))
+	*out = *(*management.OIDCClientSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8852,10 +8435,7 @@ func Convert_v1_OIDCClientSpec_To_management_OIDCClientSpec(in *OIDCClientSpec, 
 }
 
 func autoConvert_management_OIDCClientSpec_To_v1_OIDCClientSpec(in *management.OIDCClientSpec, out *OIDCClientSpec, s conversion.Scope) error {
-	out.Name = in.Name
-	out.ClientID = in.ClientID
-	out.ClientSecret = in.ClientSecret
-	out.RedirectURIs = *(*[]string)(unsafe.Pointer(&in.RedirectURIs))
+	*out = *(*OIDCClientSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8865,6 +8445,7 @@ func Convert_management_OIDCClientSpec_To_v1_OIDCClientSpec(in *management.OIDCC
 }
 
 func autoConvert_v1_OIDCClientStatus_To_management_OIDCClientStatus(in *OIDCClientStatus, out *management.OIDCClientStatus, s conversion.Scope) error {
+	*out = *(*management.OIDCClientStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8874,6 +8455,7 @@ func Convert_v1_OIDCClientStatus_To_management_OIDCClientStatus(in *OIDCClientSt
 }
 
 func autoConvert_management_OIDCClientStatus_To_v1_OIDCClientStatus(in *management.OIDCClientStatus, out *OIDCClientStatus, s conversion.Scope) error {
+	*out = *(*OIDCClientStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8883,9 +8465,7 @@ func Convert_management_OIDCClientStatus_To_v1_OIDCClientStatus(in *management.O
 }
 
 func autoConvert_v1_ObjectName_To_management_ObjectName(in *ObjectName, out *management.ObjectName, s conversion.Scope) error {
-	out.Namespace = in.Namespace
-	out.Name = in.Name
-	out.DisplayName = in.DisplayName
+	*out = *(*management.ObjectName)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8895,9 +8475,7 @@ func Convert_v1_ObjectName_To_management_ObjectName(in *ObjectName, out *managem
 }
 
 func autoConvert_management_ObjectName_To_v1_ObjectName(in *management.ObjectName, out *ObjectName, s conversion.Scope) error {
-	out.Namespace = in.Namespace
-	out.Name = in.Name
-	out.DisplayName = in.DisplayName
+	*out = *(*ObjectName)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8907,10 +8485,7 @@ func Convert_management_ObjectName_To_v1_ObjectName(in *management.ObjectName, o
 }
 
 func autoConvert_v1_ObjectPermission_To_management_ObjectPermission(in *ObjectPermission, out *management.ObjectPermission, s conversion.Scope) error {
-	if err := Convert_v1_ObjectName_To_management_ObjectName(&in.ObjectName, &out.ObjectName, s); err != nil {
-		return err
-	}
-	out.Verbs = *(*[]string)(unsafe.Pointer(&in.Verbs))
+	*out = *(*management.ObjectPermission)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -8920,10 +8495,7 @@ func Convert_v1_ObjectPermission_To_management_ObjectPermission(in *ObjectPermis
 }
 
 func autoConvert_management_ObjectPermission_To_v1_ObjectPermission(in *management.ObjectPermission, out *ObjectPermission, s conversion.Scope) error {
-	if err := Convert_management_ObjectName_To_v1_ObjectName(&in.ObjectName, &out.ObjectName, s); err != nil {
-		return err
-	}
-	out.Verbs = *(*[]string)(unsafe.Pointer(&in.Verbs))
+	*out = *(*ObjectPermission)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9015,7 +8587,7 @@ func Convert_management_OwnedAccessKeyList_To_v1_OwnedAccessKeyList(in *manageme
 }
 
 func autoConvert_v1_OwnedAccessKeySpec_To_management_OwnedAccessKeySpec(in *OwnedAccessKeySpec, out *management.OwnedAccessKeySpec, s conversion.Scope) error {
-	out.AccessKeySpec = in.AccessKeySpec
+	*out = *(*management.OwnedAccessKeySpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9025,7 +8597,7 @@ func Convert_v1_OwnedAccessKeySpec_To_management_OwnedAccessKeySpec(in *OwnedAcc
 }
 
 func autoConvert_management_OwnedAccessKeySpec_To_v1_OwnedAccessKeySpec(in *management.OwnedAccessKeySpec, out *OwnedAccessKeySpec, s conversion.Scope) error {
-	out.AccessKeySpec = in.AccessKeySpec
+	*out = *(*OwnedAccessKeySpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9035,7 +8607,7 @@ func Convert_management_OwnedAccessKeySpec_To_v1_OwnedAccessKeySpec(in *manageme
 }
 
 func autoConvert_v1_OwnedAccessKeyStatus_To_management_OwnedAccessKeyStatus(in *OwnedAccessKeyStatus, out *management.OwnedAccessKeyStatus, s conversion.Scope) error {
-	out.AccessKeyStatus = in.AccessKeyStatus
+	*out = *(*management.OwnedAccessKeyStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9045,7 +8617,7 @@ func Convert_v1_OwnedAccessKeyStatus_To_management_OwnedAccessKeyStatus(in *Owne
 }
 
 func autoConvert_management_OwnedAccessKeyStatus_To_v1_OwnedAccessKeyStatus(in *management.OwnedAccessKeyStatus, out *OwnedAccessKeyStatus, s conversion.Scope) error {
-	out.AccessKeyStatus = in.AccessKeyStatus
+	*out = *(*OwnedAccessKeyStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9055,7 +8627,7 @@ func Convert_management_OwnedAccessKeyStatus_To_v1_OwnedAccessKeyStatus(in *mana
 }
 
 func autoConvert_v1_PlatformDB_To_management_PlatformDB(in *PlatformDB, out *management.PlatformDB, s conversion.Scope) error {
-	out.StorageClass = in.StorageClass
+	*out = *(*management.PlatformDB)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9065,7 +8637,7 @@ func Convert_v1_PlatformDB_To_management_PlatformDB(in *PlatformDB, out *managem
 }
 
 func autoConvert_management_PlatformDB_To_v1_PlatformDB(in *management.PlatformDB, out *PlatformDB, s conversion.Scope) error {
-	out.StorageClass = in.StorageClass
+	*out = *(*PlatformDB)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9075,13 +8647,7 @@ func Convert_management_PlatformDB_To_v1_PlatformDB(in *management.PlatformDB, o
 }
 
 func autoConvert_v1_PredefinedApp_To_management_PredefinedApp(in *PredefinedApp, out *management.PredefinedApp, s conversion.Scope) error {
-	out.Chart = in.Chart
-	out.InitialVersion = in.InitialVersion
-	out.InitialValues = in.InitialValues
-	out.Clusters = *(*[]string)(unsafe.Pointer(&in.Clusters))
-	out.Title = in.Title
-	out.IconURL = in.IconURL
-	out.ReadmeURL = in.ReadmeURL
+	*out = *(*management.PredefinedApp)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9091,13 +8657,7 @@ func Convert_v1_PredefinedApp_To_management_PredefinedApp(in *PredefinedApp, out
 }
 
 func autoConvert_management_PredefinedApp_To_v1_PredefinedApp(in *management.PredefinedApp, out *PredefinedApp, s conversion.Scope) error {
-	out.Chart = in.Chart
-	out.InitialVersion = in.InitialVersion
-	out.InitialValues = in.InitialValues
-	out.Clusters = *(*[]string)(unsafe.Pointer(&in.Clusters))
-	out.Title = in.Title
-	out.IconURL = in.IconURL
-	out.ReadmeURL = in.ReadmeURL
+	*out = *(*PredefinedApp)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9193,7 +8753,7 @@ func Convert_management_ProjectChartInfoList_To_v1_ProjectChartInfoList(in *mana
 }
 
 func autoConvert_v1_ProjectChartInfoSpec_To_management_ProjectChartInfoSpec(in *ProjectChartInfoSpec, out *management.ProjectChartInfoSpec, s conversion.Scope) error {
-	out.ChartInfoSpec = in.ChartInfoSpec
+	*out = *(*management.ProjectChartInfoSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9203,7 +8763,7 @@ func Convert_v1_ProjectChartInfoSpec_To_management_ProjectChartInfoSpec(in *Proj
 }
 
 func autoConvert_management_ProjectChartInfoSpec_To_v1_ProjectChartInfoSpec(in *management.ProjectChartInfoSpec, out *ProjectChartInfoSpec, s conversion.Scope) error {
-	out.ChartInfoSpec = in.ChartInfoSpec
+	*out = *(*ProjectChartInfoSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9213,7 +8773,7 @@ func Convert_management_ProjectChartInfoSpec_To_v1_ProjectChartInfoSpec(in *mana
 }
 
 func autoConvert_v1_ProjectChartInfoStatus_To_management_ProjectChartInfoStatus(in *ProjectChartInfoStatus, out *management.ProjectChartInfoStatus, s conversion.Scope) error {
-	out.ChartInfoStatus = in.ChartInfoStatus
+	*out = *(*management.ProjectChartInfoStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9223,7 +8783,7 @@ func Convert_v1_ProjectChartInfoStatus_To_management_ProjectChartInfoStatus(in *
 }
 
 func autoConvert_management_ProjectChartInfoStatus_To_v1_ProjectChartInfoStatus(in *management.ProjectChartInfoStatus, out *ProjectChartInfoStatus, s conversion.Scope) error {
-	out.ChartInfoStatus = in.ChartInfoStatus
+	*out = *(*ProjectChartInfoStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9371,9 +8931,7 @@ func Convert_management_ProjectImportSpaceList_To_v1_ProjectImportSpaceList(in *
 }
 
 func autoConvert_v1_ProjectImportSpaceSource_To_management_ProjectImportSpaceSource(in *ProjectImportSpaceSource, out *management.ProjectImportSpaceSource, s conversion.Scope) error {
-	out.Name = in.Name
-	out.Cluster = in.Cluster
-	out.ImportName = in.ImportName
+	*out = *(*management.ProjectImportSpaceSource)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9383,9 +8941,7 @@ func Convert_v1_ProjectImportSpaceSource_To_management_ProjectImportSpaceSource(
 }
 
 func autoConvert_management_ProjectImportSpaceSource_To_v1_ProjectImportSpaceSource(in *management.ProjectImportSpaceSource, out *ProjectImportSpaceSource, s conversion.Scope) error {
-	out.Name = in.Name
-	out.Cluster = in.Cluster
-	out.ImportName = in.ImportName
+	*out = *(*ProjectImportSpaceSource)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9417,7 +8973,7 @@ func Convert_management_ProjectList_To_v1_ProjectList(in *management.ProjectList
 }
 
 func autoConvert_v1_ProjectMember_To_management_ProjectMember(in *ProjectMember, out *management.ProjectMember, s conversion.Scope) error {
-	out.Info = in.Info
+	*out = *(*management.ProjectMember)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9427,7 +8983,7 @@ func Convert_v1_ProjectMember_To_management_ProjectMember(in *ProjectMember, out
 }
 
 func autoConvert_management_ProjectMember_To_v1_ProjectMember(in *management.ProjectMember, out *ProjectMember, s conversion.Scope) error {
-	out.Info = in.Info
+	*out = *(*ProjectMember)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9483,15 +9039,7 @@ func Convert_management_ProjectMembersList_To_v1_ProjectMembersList(in *manageme
 }
 
 func autoConvert_v1_ProjectMembership_To_management_ProjectMembership(in *ProjectMembership, out *management.ProjectMembership, s conversion.Scope) error {
-	if err := Convert_v1_ObjectName_To_management_ObjectName(&in.ObjectName, &out.ObjectName, s); err != nil {
-		return err
-	}
-	if err := Convert_v1_ProjectRole_To_management_ProjectRole(&in.Role, &out.Role, s); err != nil {
-		return err
-	}
-	if err := Convert_v1_AssignedVia_To_management_AssignedVia(&in.AssignedVia, &out.AssignedVia, s); err != nil {
-		return err
-	}
+	*out = *(*management.ProjectMembership)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9501,15 +9049,7 @@ func Convert_v1_ProjectMembership_To_management_ProjectMembership(in *ProjectMem
 }
 
 func autoConvert_management_ProjectMembership_To_v1_ProjectMembership(in *management.ProjectMembership, out *ProjectMembership, s conversion.Scope) error {
-	if err := Convert_management_ObjectName_To_v1_ObjectName(&in.ObjectName, &out.ObjectName, s); err != nil {
-		return err
-	}
-	if err := Convert_management_ProjectRole_To_v1_ProjectRole(&in.Role, &out.Role, s); err != nil {
-		return err
-	}
-	if err := Convert_management_AssignedVia_To_v1_AssignedVia(&in.AssignedVia, &out.AssignedVia, s); err != nil {
-		return err
-	}
+	*out = *(*ProjectMembership)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9567,8 +9107,7 @@ func Convert_management_ProjectMigrateSpaceInstanceList_To_v1_ProjectMigrateSpac
 }
 
 func autoConvert_v1_ProjectMigrateSpaceInstanceSource_To_management_ProjectMigrateSpaceInstanceSource(in *ProjectMigrateSpaceInstanceSource, out *management.ProjectMigrateSpaceInstanceSource, s conversion.Scope) error {
-	out.Name = in.Name
-	out.Namespace = in.Namespace
+	*out = *(*management.ProjectMigrateSpaceInstanceSource)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9578,8 +9117,7 @@ func Convert_v1_ProjectMigrateSpaceInstanceSource_To_management_ProjectMigrateSp
 }
 
 func autoConvert_management_ProjectMigrateSpaceInstanceSource_To_v1_ProjectMigrateSpaceInstanceSource(in *management.ProjectMigrateSpaceInstanceSource, out *ProjectMigrateSpaceInstanceSource, s conversion.Scope) error {
-	out.Name = in.Name
-	out.Namespace = in.Namespace
+	*out = *(*ProjectMigrateSpaceInstanceSource)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9637,8 +9175,7 @@ func Convert_management_ProjectMigrateVirtualClusterInstanceList_To_v1_ProjectMi
 }
 
 func autoConvert_v1_ProjectMigrateVirtualClusterInstanceSource_To_management_ProjectMigrateVirtualClusterInstanceSource(in *ProjectMigrateVirtualClusterInstanceSource, out *management.ProjectMigrateVirtualClusterInstanceSource, s conversion.Scope) error {
-	out.Name = in.Name
-	out.Namespace = in.Namespace
+	*out = *(*management.ProjectMigrateVirtualClusterInstanceSource)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9648,8 +9185,7 @@ func Convert_v1_ProjectMigrateVirtualClusterInstanceSource_To_management_Project
 }
 
 func autoConvert_management_ProjectMigrateVirtualClusterInstanceSource_To_v1_ProjectMigrateVirtualClusterInstanceSource(in *management.ProjectMigrateVirtualClusterInstanceSource, out *ProjectMigrateVirtualClusterInstanceSource, s conversion.Scope) error {
-	out.Name = in.Name
-	out.Namespace = in.Namespace
+	*out = *(*ProjectMigrateVirtualClusterInstanceSource)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9705,10 +9241,7 @@ func Convert_management_ProjectNodeTypesList_To_v1_ProjectNodeTypesList(in *mana
 }
 
 func autoConvert_v1_ProjectRole_To_management_ProjectRole(in *ProjectRole, out *management.ProjectRole, s conversion.Scope) error {
-	if err := Convert_v1_ObjectName_To_management_ObjectName(&in.ObjectName, &out.ObjectName, s); err != nil {
-		return err
-	}
-	out.IsAdmin = in.IsAdmin
+	*out = *(*management.ProjectRole)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9718,10 +9251,7 @@ func Convert_v1_ProjectRole_To_management_ProjectRole(in *ProjectRole, out *mana
 }
 
 func autoConvert_management_ProjectRole_To_v1_ProjectRole(in *management.ProjectRole, out *ProjectRole, s conversion.Scope) error {
-	if err := Convert_management_ObjectName_To_v1_ObjectName(&in.ObjectName, &out.ObjectName, s); err != nil {
-		return err
-	}
-	out.IsAdmin = in.IsAdmin
+	*out = *(*ProjectRole)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9785,11 +9315,7 @@ func Convert_management_ProjectSecretList_To_v1_ProjectSecretList(in *management
 }
 
 func autoConvert_v1_ProjectSecretSpec_To_management_ProjectSecretSpec(in *ProjectSecretSpec, out *management.ProjectSecretSpec, s conversion.Scope) error {
-	out.DisplayName = in.DisplayName
-	out.Description = in.Description
-	out.Owner = (*storagev1.UserOrTeam)(unsafe.Pointer(in.Owner))
-	out.Data = *(*map[string][]byte)(unsafe.Pointer(&in.Data))
-	out.Access = *(*[]storagev1.Access)(unsafe.Pointer(&in.Access))
+	*out = *(*management.ProjectSecretSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9799,11 +9325,7 @@ func Convert_v1_ProjectSecretSpec_To_management_ProjectSecretSpec(in *ProjectSec
 }
 
 func autoConvert_management_ProjectSecretSpec_To_v1_ProjectSecretSpec(in *management.ProjectSecretSpec, out *ProjectSecretSpec, s conversion.Scope) error {
-	out.DisplayName = in.DisplayName
-	out.Description = in.Description
-	out.Owner = (*storagev1.UserOrTeam)(unsafe.Pointer(in.Owner))
-	out.Data = *(*map[string][]byte)(unsafe.Pointer(&in.Data))
-	out.Access = *(*[]storagev1.Access)(unsafe.Pointer(&in.Access))
+	*out = *(*ProjectSecretSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9813,7 +9335,7 @@ func Convert_management_ProjectSecretSpec_To_v1_ProjectSecretSpec(in *management
 }
 
 func autoConvert_v1_ProjectSecretStatus_To_management_ProjectSecretStatus(in *ProjectSecretStatus, out *management.ProjectSecretStatus, s conversion.Scope) error {
-	out.Conditions = *(*devsystoragev1.Conditions)(unsafe.Pointer(&in.Conditions))
+	*out = *(*management.ProjectSecretStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9823,7 +9345,7 @@ func Convert_v1_ProjectSecretStatus_To_management_ProjectSecretStatus(in *Projec
 }
 
 func autoConvert_management_ProjectSecretStatus_To_v1_ProjectSecretStatus(in *management.ProjectSecretStatus, out *ProjectSecretStatus, s conversion.Scope) error {
-	out.Conditions = *(*devsystoragev1.Conditions)(unsafe.Pointer(&in.Conditions))
+	*out = *(*ProjectSecretStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9833,7 +9355,7 @@ func Convert_management_ProjectSecretStatus_To_v1_ProjectSecretStatus(in *manage
 }
 
 func autoConvert_v1_ProjectSpec_To_management_ProjectSpec(in *ProjectSpec, out *management.ProjectSpec, s conversion.Scope) error {
-	out.ProjectSpec = in.ProjectSpec
+	*out = *(*management.ProjectSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9843,7 +9365,7 @@ func Convert_v1_ProjectSpec_To_management_ProjectSpec(in *ProjectSpec, out *mana
 }
 
 func autoConvert_management_ProjectSpec_To_v1_ProjectSpec(in *management.ProjectSpec, out *ProjectSpec, s conversion.Scope) error {
-	out.ProjectSpec = in.ProjectSpec
+	*out = *(*ProjectSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9853,7 +9375,7 @@ func Convert_management_ProjectSpec_To_v1_ProjectSpec(in *management.ProjectSpec
 }
 
 func autoConvert_v1_ProjectStatus_To_management_ProjectStatus(in *ProjectStatus, out *management.ProjectStatus, s conversion.Scope) error {
-	out.ProjectStatus = in.ProjectStatus
+	*out = *(*management.ProjectStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9863,7 +9385,7 @@ func Convert_v1_ProjectStatus_To_management_ProjectStatus(in *ProjectStatus, out
 }
 
 func autoConvert_management_ProjectStatus_To_v1_ProjectStatus(in *management.ProjectStatus, out *ProjectStatus, s conversion.Scope) error {
-	out.ProjectStatus = in.ProjectStatus
+	*out = *(*ProjectStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9987,7 +9509,7 @@ func Convert_management_RedirectTokenList_To_v1_RedirectTokenList(in *management
 }
 
 func autoConvert_v1_RedirectTokenSpec_To_management_RedirectTokenSpec(in *RedirectTokenSpec, out *management.RedirectTokenSpec, s conversion.Scope) error {
-	out.Token = in.Token
+	*out = *(*management.RedirectTokenSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -9997,7 +9519,7 @@ func Convert_v1_RedirectTokenSpec_To_management_RedirectTokenSpec(in *RedirectTo
 }
 
 func autoConvert_management_RedirectTokenSpec_To_v1_RedirectTokenSpec(in *management.RedirectTokenSpec, out *RedirectTokenSpec, s conversion.Scope) error {
-	out.Token = in.Token
+	*out = *(*RedirectTokenSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10007,7 +9529,7 @@ func Convert_management_RedirectTokenSpec_To_v1_RedirectTokenSpec(in *management
 }
 
 func autoConvert_v1_RedirectTokenStatus_To_management_RedirectTokenStatus(in *RedirectTokenStatus, out *management.RedirectTokenStatus, s conversion.Scope) error {
-	out.RedirectURL = in.RedirectURL
+	*out = *(*management.RedirectTokenStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10017,7 +9539,7 @@ func Convert_v1_RedirectTokenStatus_To_management_RedirectTokenStatus(in *Redire
 }
 
 func autoConvert_management_RedirectTokenStatus_To_v1_RedirectTokenStatus(in *management.RedirectTokenStatus, out *RedirectTokenStatus, s conversion.Scope) error {
-	out.RedirectURL = in.RedirectURL
+	*out = *(*RedirectTokenStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10081,13 +9603,7 @@ func Convert_management_RegisterVirtualClusterList_To_v1_RegisterVirtualClusterL
 }
 
 func autoConvert_v1_RegisterVirtualClusterSpec_To_management_RegisterVirtualClusterSpec(in *RegisterVirtualClusterSpec, out *management.RegisterVirtualClusterSpec, s conversion.Scope) error {
-	out.ServiceUID = in.ServiceUID
-	out.Project = in.Project
-	out.Name = in.Name
-	out.ForceName = in.ForceName
-	out.Chart = in.Chart
-	out.Version = in.Version
-	out.Values = in.Values
+	*out = *(*management.RegisterVirtualClusterSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10097,13 +9613,7 @@ func Convert_v1_RegisterVirtualClusterSpec_To_management_RegisterVirtualClusterS
 }
 
 func autoConvert_management_RegisterVirtualClusterSpec_To_v1_RegisterVirtualClusterSpec(in *management.RegisterVirtualClusterSpec, out *RegisterVirtualClusterSpec, s conversion.Scope) error {
-	out.ServiceUID = in.ServiceUID
-	out.Project = in.Project
-	out.Name = in.Name
-	out.ForceName = in.ForceName
-	out.Chart = in.Chart
-	out.Version = in.Version
-	out.Values = in.Values
+	*out = *(*RegisterVirtualClusterSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10113,7 +9623,7 @@ func Convert_management_RegisterVirtualClusterSpec_To_v1_RegisterVirtualClusterS
 }
 
 func autoConvert_v1_RegisterVirtualClusterStatus_To_management_RegisterVirtualClusterStatus(in *RegisterVirtualClusterStatus, out *management.RegisterVirtualClusterStatus, s conversion.Scope) error {
-	out.Name = in.Name
+	*out = *(*management.RegisterVirtualClusterStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10123,7 +9633,7 @@ func Convert_v1_RegisterVirtualClusterStatus_To_management_RegisterVirtualCluste
 }
 
 func autoConvert_management_RegisterVirtualClusterStatus_To_v1_RegisterVirtualClusterStatus(in *management.RegisterVirtualClusterStatus, out *RegisterVirtualClusterStatus, s conversion.Scope) error {
-	out.Name = in.Name
+	*out = *(*RegisterVirtualClusterStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10187,7 +9697,7 @@ func Convert_management_ResetAccessKeyList_To_v1_ResetAccessKeyList(in *manageme
 }
 
 func autoConvert_v1_ResetAccessKeySpec_To_management_ResetAccessKeySpec(in *ResetAccessKeySpec, out *management.ResetAccessKeySpec, s conversion.Scope) error {
-	out.AccessKeySpec = in.AccessKeySpec
+	*out = *(*management.ResetAccessKeySpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10197,7 +9707,7 @@ func Convert_v1_ResetAccessKeySpec_To_management_ResetAccessKeySpec(in *ResetAcc
 }
 
 func autoConvert_management_ResetAccessKeySpec_To_v1_ResetAccessKeySpec(in *management.ResetAccessKeySpec, out *ResetAccessKeySpec, s conversion.Scope) error {
-	out.AccessKeySpec = in.AccessKeySpec
+	*out = *(*ResetAccessKeySpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10207,7 +9717,7 @@ func Convert_management_ResetAccessKeySpec_To_v1_ResetAccessKeySpec(in *manageme
 }
 
 func autoConvert_v1_ResetAccessKeyStatus_To_management_ResetAccessKeyStatus(in *ResetAccessKeyStatus, out *management.ResetAccessKeyStatus, s conversion.Scope) error {
-	out.AccessKeyStatus = in.AccessKeyStatus
+	*out = *(*management.ResetAccessKeyStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10217,7 +9727,7 @@ func Convert_v1_ResetAccessKeyStatus_To_management_ResetAccessKeyStatus(in *Rese
 }
 
 func autoConvert_management_ResetAccessKeyStatus_To_v1_ResetAccessKeyStatus(in *management.ResetAccessKeyStatus, out *ResetAccessKeyStatus, s conversion.Scope) error {
-	out.AccessKeyStatus = in.AccessKeyStatus
+	*out = *(*ResetAccessKeyStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10281,7 +9791,7 @@ func Convert_management_SelfList_To_v1_SelfList(in *management.SelfList, out *Se
 }
 
 func autoConvert_v1_SelfSpec_To_management_SelfSpec(in *SelfSpec, out *management.SelfSpec, s conversion.Scope) error {
-	out.AccessKey = in.AccessKey
+	*out = *(*management.SelfSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10291,7 +9801,7 @@ func Convert_v1_SelfSpec_To_management_SelfSpec(in *SelfSpec, out *management.Se
 }
 
 func autoConvert_management_SelfSpec_To_v1_SelfSpec(in *management.SelfSpec, out *SelfSpec, s conversion.Scope) error {
-	out.AccessKey = in.AccessKey
+	*out = *(*SelfSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10301,18 +9811,7 @@ func Convert_management_SelfSpec_To_v1_SelfSpec(in *management.SelfSpec, out *Se
 }
 
 func autoConvert_v1_SelfStatus_To_management_SelfStatus(in *SelfStatus, out *management.SelfStatus, s conversion.Scope) error {
-	out.User = (*management.UserInfo)(unsafe.Pointer(in.User))
-	out.Team = (*storagev1.EntityInfo)(unsafe.Pointer(in.Team))
-	out.AccessKey = in.AccessKey
-	out.AccessKeyScope = (*storagev1.AccessKeyScope)(unsafe.Pointer(in.AccessKeyScope))
-	out.AccessKeyType = storagev1.AccessKeyType(in.AccessKeyType)
-	out.Subject = in.Subject
-	out.UID = in.UID
-	out.Groups = *(*[]string)(unsafe.Pointer(&in.Groups))
-	out.ChatAuthToken = in.ChatAuthToken
-	out.InstanceID = in.InstanceID
-	out.DevsyHost = in.DevsyHost
-	out.ProjectNamespacePrefix = (*string)(unsafe.Pointer(in.ProjectNamespacePrefix))
+	*out = *(*management.SelfStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10322,18 +9821,7 @@ func Convert_v1_SelfStatus_To_management_SelfStatus(in *SelfStatus, out *managem
 }
 
 func autoConvert_management_SelfStatus_To_v1_SelfStatus(in *management.SelfStatus, out *SelfStatus, s conversion.Scope) error {
-	out.User = (*UserInfo)(unsafe.Pointer(in.User))
-	out.Team = (*storagev1.EntityInfo)(unsafe.Pointer(in.Team))
-	out.AccessKey = in.AccessKey
-	out.AccessKeyScope = (*storagev1.AccessKeyScope)(unsafe.Pointer(in.AccessKeyScope))
-	out.AccessKeyType = storagev1.AccessKeyType(in.AccessKeyType)
-	out.Subject = in.Subject
-	out.UID = in.UID
-	out.Groups = *(*[]string)(unsafe.Pointer(&in.Groups))
-	out.ChatAuthToken = in.ChatAuthToken
-	out.InstanceID = in.InstanceID
-	out.DevsyHost = in.DevsyHost
-	out.ProjectNamespacePrefix = (*string)(unsafe.Pointer(in.ProjectNamespacePrefix))
+	*out = *(*SelfStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10397,7 +9885,7 @@ func Convert_management_SelfSubjectAccessReviewList_To_v1_SelfSubjectAccessRevie
 }
 
 func autoConvert_v1_SelfSubjectAccessReviewSpec_To_management_SelfSubjectAccessReviewSpec(in *SelfSubjectAccessReviewSpec, out *management.SelfSubjectAccessReviewSpec, s conversion.Scope) error {
-	out.SelfSubjectAccessReviewSpec = in.SelfSubjectAccessReviewSpec
+	*out = *(*management.SelfSubjectAccessReviewSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10407,7 +9895,7 @@ func Convert_v1_SelfSubjectAccessReviewSpec_To_management_SelfSubjectAccessRevie
 }
 
 func autoConvert_management_SelfSubjectAccessReviewSpec_To_v1_SelfSubjectAccessReviewSpec(in *management.SelfSubjectAccessReviewSpec, out *SelfSubjectAccessReviewSpec, s conversion.Scope) error {
-	out.SelfSubjectAccessReviewSpec = in.SelfSubjectAccessReviewSpec
+	*out = *(*SelfSubjectAccessReviewSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10417,7 +9905,7 @@ func Convert_management_SelfSubjectAccessReviewSpec_To_v1_SelfSubjectAccessRevie
 }
 
 func autoConvert_v1_SelfSubjectAccessReviewStatus_To_management_SelfSubjectAccessReviewStatus(in *SelfSubjectAccessReviewStatus, out *management.SelfSubjectAccessReviewStatus, s conversion.Scope) error {
-	out.SubjectAccessReviewStatus = in.SubjectAccessReviewStatus
+	*out = *(*management.SelfSubjectAccessReviewStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10427,7 +9915,7 @@ func Convert_v1_SelfSubjectAccessReviewStatus_To_management_SelfSubjectAccessRev
 }
 
 func autoConvert_management_SelfSubjectAccessReviewStatus_To_v1_SelfSubjectAccessReviewStatus(in *management.SelfSubjectAccessReviewStatus, out *SelfSubjectAccessReviewStatus, s conversion.Scope) error {
-	out.SubjectAccessReviewStatus = in.SubjectAccessReviewStatus
+	*out = *(*SelfSubjectAccessReviewStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10491,7 +9979,7 @@ func Convert_management_SharedSecretList_To_v1_SharedSecretList(in *management.S
 }
 
 func autoConvert_v1_SharedSecretSpec_To_management_SharedSecretSpec(in *SharedSecretSpec, out *management.SharedSecretSpec, s conversion.Scope) error {
-	out.SharedSecretSpec = in.SharedSecretSpec
+	*out = *(*management.SharedSecretSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10501,7 +9989,7 @@ func Convert_v1_SharedSecretSpec_To_management_SharedSecretSpec(in *SharedSecret
 }
 
 func autoConvert_management_SharedSecretSpec_To_v1_SharedSecretSpec(in *management.SharedSecretSpec, out *SharedSecretSpec, s conversion.Scope) error {
-	out.SharedSecretSpec = in.SharedSecretSpec
+	*out = *(*SharedSecretSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10511,7 +9999,7 @@ func Convert_management_SharedSecretSpec_To_v1_SharedSecretSpec(in *management.S
 }
 
 func autoConvert_v1_SharedSecretStatus_To_management_SharedSecretStatus(in *SharedSecretStatus, out *management.SharedSecretStatus, s conversion.Scope) error {
-	out.SharedSecretStatus = in.SharedSecretStatus
+	*out = *(*management.SharedSecretStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10521,7 +10009,7 @@ func Convert_v1_SharedSecretStatus_To_management_SharedSecretStatus(in *SharedSe
 }
 
 func autoConvert_management_SharedSecretStatus_To_v1_SharedSecretStatus(in *management.SharedSecretStatus, out *SharedSecretStatus, s conversion.Scope) error {
-	out.SharedSecretStatus = in.SharedSecretStatus
+	*out = *(*SharedSecretStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10531,11 +10019,7 @@ func Convert_management_SharedSecretStatus_To_v1_SharedSecretStatus(in *manageme
 }
 
 func autoConvert_v1_SnapshotTaken_To_management_SnapshotTaken(in *SnapshotTaken, out *management.SnapshotTaken, s conversion.Scope) error {
-	out.Id = in.Id
-	out.Url = in.Url
-	out.Timestamp = in.Timestamp
-	out.Reason = in.Reason
-	out.Status = management.SnapshotTakenStatus(in.Status)
+	*out = *(*management.SnapshotTaken)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10545,11 +10029,7 @@ func Convert_v1_SnapshotTaken_To_management_SnapshotTaken(in *SnapshotTaken, out
 }
 
 func autoConvert_management_SnapshotTaken_To_v1_SnapshotTaken(in *management.SnapshotTaken, out *SnapshotTaken, s conversion.Scope) error {
-	out.Id = in.Id
-	out.Url = in.Url
-	out.Timestamp = in.Timestamp
-	out.Reason = in.Reason
-	out.Status = SnapshotTakenStatus(in.Status)
+	*out = *(*SnapshotTaken)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10613,7 +10093,7 @@ func Convert_management_SpaceInstanceList_To_v1_SpaceInstanceList(in *management
 }
 
 func autoConvert_v1_SpaceInstanceSpec_To_management_SpaceInstanceSpec(in *SpaceInstanceSpec, out *management.SpaceInstanceSpec, s conversion.Scope) error {
-	out.SpaceInstanceSpec = in.SpaceInstanceSpec
+	*out = *(*management.SpaceInstanceSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10623,7 +10103,7 @@ func Convert_v1_SpaceInstanceSpec_To_management_SpaceInstanceSpec(in *SpaceInsta
 }
 
 func autoConvert_management_SpaceInstanceSpec_To_v1_SpaceInstanceSpec(in *management.SpaceInstanceSpec, out *SpaceInstanceSpec, s conversion.Scope) error {
-	out.SpaceInstanceSpec = in.SpaceInstanceSpec
+	*out = *(*SpaceInstanceSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10633,10 +10113,7 @@ func Convert_management_SpaceInstanceSpec_To_v1_SpaceInstanceSpec(in *management
 }
 
 func autoConvert_v1_SpaceInstanceStatus_To_management_SpaceInstanceStatus(in *SpaceInstanceStatus, out *management.SpaceInstanceStatus, s conversion.Scope) error {
-	out.SpaceInstanceStatus = in.SpaceInstanceStatus
-	out.SleepModeConfig = (*clusterv1.SleepModeConfig)(unsafe.Pointer(in.SleepModeConfig))
-	out.CanUse = in.CanUse
-	out.CanUpdate = in.CanUpdate
+	*out = *(*management.SpaceInstanceStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10646,10 +10123,7 @@ func Convert_v1_SpaceInstanceStatus_To_management_SpaceInstanceStatus(in *SpaceI
 }
 
 func autoConvert_management_SpaceInstanceStatus_To_v1_SpaceInstanceStatus(in *management.SpaceInstanceStatus, out *SpaceInstanceStatus, s conversion.Scope) error {
-	out.SpaceInstanceStatus = in.SpaceInstanceStatus
-	out.SleepModeConfig = (*clusterv1.SleepModeConfig)(unsafe.Pointer(in.SleepModeConfig))
-	out.CanUse = in.CanUse
-	out.CanUpdate = in.CanUpdate
+	*out = *(*SpaceInstanceStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10713,7 +10187,7 @@ func Convert_management_SpaceTemplateList_To_v1_SpaceTemplateList(in *management
 }
 
 func autoConvert_v1_SpaceTemplateSpec_To_management_SpaceTemplateSpec(in *SpaceTemplateSpec, out *management.SpaceTemplateSpec, s conversion.Scope) error {
-	out.SpaceTemplateSpec = in.SpaceTemplateSpec
+	*out = *(*management.SpaceTemplateSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10723,7 +10197,7 @@ func Convert_v1_SpaceTemplateSpec_To_management_SpaceTemplateSpec(in *SpaceTempl
 }
 
 func autoConvert_management_SpaceTemplateSpec_To_v1_SpaceTemplateSpec(in *management.SpaceTemplateSpec, out *SpaceTemplateSpec, s conversion.Scope) error {
-	out.SpaceTemplateSpec = in.SpaceTemplateSpec
+	*out = *(*SpaceTemplateSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10733,8 +10207,7 @@ func Convert_management_SpaceTemplateSpec_To_v1_SpaceTemplateSpec(in *management
 }
 
 func autoConvert_v1_SpaceTemplateStatus_To_management_SpaceTemplateStatus(in *SpaceTemplateStatus, out *management.SpaceTemplateStatus, s conversion.Scope) error {
-	out.SpaceTemplateStatus = in.SpaceTemplateStatus
-	out.Apps = *(*[]*storagev1.EntityInfo)(unsafe.Pointer(&in.Apps))
+	*out = *(*management.SpaceTemplateStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10744,8 +10217,7 @@ func Convert_v1_SpaceTemplateStatus_To_management_SpaceTemplateStatus(in *SpaceT
 }
 
 func autoConvert_management_SpaceTemplateStatus_To_v1_SpaceTemplateStatus(in *management.SpaceTemplateStatus, out *SpaceTemplateStatus, s conversion.Scope) error {
-	out.SpaceTemplateStatus = in.SpaceTemplateStatus
-	out.Apps = *(*[]*storagev1.EntityInfo)(unsafe.Pointer(&in.Apps))
+	*out = *(*SpaceTemplateStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10755,8 +10227,7 @@ func Convert_management_SpaceTemplateStatus_To_v1_SpaceTemplateStatus(in *manage
 }
 
 func autoConvert_v1_StandaloneEtcdPeer_To_management_StandaloneEtcdPeer(in *StandaloneEtcdPeer, out *management.StandaloneEtcdPeer, s conversion.Scope) error {
-	out.Name = in.Name
-	out.Address = in.Address
+	*out = *(*management.StandaloneEtcdPeer)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10766,8 +10237,7 @@ func Convert_v1_StandaloneEtcdPeer_To_management_StandaloneEtcdPeer(in *Standalo
 }
 
 func autoConvert_management_StandaloneEtcdPeer_To_v1_StandaloneEtcdPeer(in *management.StandaloneEtcdPeer, out *StandaloneEtcdPeer, s conversion.Scope) error {
-	out.Name = in.Name
-	out.Address = in.Address
+	*out = *(*StandaloneEtcdPeer)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10777,10 +10247,7 @@ func Convert_management_StandaloneEtcdPeer_To_v1_StandaloneEtcdPeer(in *manageme
 }
 
 func autoConvert_v1_StandaloneEtcdPeerCoordinator_To_management_StandaloneEtcdPeerCoordinator(in *StandaloneEtcdPeerCoordinator, out *management.StandaloneEtcdPeerCoordinator, s conversion.Scope) error {
-	if err := Convert_v1_StandaloneEtcdPeer_To_management_StandaloneEtcdPeer(&in.StandaloneEtcdPeer, &out.StandaloneEtcdPeer, s); err != nil {
-		return err
-	}
-	out.IsCoordinator = in.IsCoordinator
+	*out = *(*management.StandaloneEtcdPeerCoordinator)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10790,10 +10257,7 @@ func Convert_v1_StandaloneEtcdPeerCoordinator_To_management_StandaloneEtcdPeerCo
 }
 
 func autoConvert_management_StandaloneEtcdPeerCoordinator_To_v1_StandaloneEtcdPeerCoordinator(in *management.StandaloneEtcdPeerCoordinator, out *StandaloneEtcdPeerCoordinator, s conversion.Scope) error {
-	if err := Convert_management_StandaloneEtcdPeer_To_v1_StandaloneEtcdPeer(&in.StandaloneEtcdPeer, &out.StandaloneEtcdPeer, s); err != nil {
-		return err
-	}
-	out.IsCoordinator = in.IsCoordinator
+	*out = *(*StandaloneEtcdPeerCoordinator)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10803,7 +10267,7 @@ func Convert_management_StandaloneEtcdPeerCoordinator_To_v1_StandaloneEtcdPeerCo
 }
 
 func autoConvert_v1_StandalonePKI_To_management_StandalonePKI(in *StandalonePKI, out *management.StandalonePKI, s conversion.Scope) error {
-	out.Certificates = *(*map[string][]byte)(unsafe.Pointer(&in.Certificates))
+	*out = *(*management.StandalonePKI)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10813,7 +10277,7 @@ func Convert_v1_StandalonePKI_To_management_StandalonePKI(in *StandalonePKI, out
 }
 
 func autoConvert_management_StandalonePKI_To_v1_StandalonePKI(in *management.StandalonePKI, out *StandalonePKI, s conversion.Scope) error {
-	out.Certificates = *(*map[string][]byte)(unsafe.Pointer(&in.Certificates))
+	*out = *(*StandalonePKI)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10877,7 +10341,7 @@ func Convert_management_SubjectAccessReviewList_To_v1_SubjectAccessReviewList(in
 }
 
 func autoConvert_v1_SubjectAccessReviewSpec_To_management_SubjectAccessReviewSpec(in *SubjectAccessReviewSpec, out *management.SubjectAccessReviewSpec, s conversion.Scope) error {
-	out.SubjectAccessReviewSpec = in.SubjectAccessReviewSpec
+	*out = *(*management.SubjectAccessReviewSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10887,7 +10351,7 @@ func Convert_v1_SubjectAccessReviewSpec_To_management_SubjectAccessReviewSpec(in
 }
 
 func autoConvert_management_SubjectAccessReviewSpec_To_v1_SubjectAccessReviewSpec(in *management.SubjectAccessReviewSpec, out *SubjectAccessReviewSpec, s conversion.Scope) error {
-	out.SubjectAccessReviewSpec = in.SubjectAccessReviewSpec
+	*out = *(*SubjectAccessReviewSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10897,7 +10361,7 @@ func Convert_management_SubjectAccessReviewSpec_To_v1_SubjectAccessReviewSpec(in
 }
 
 func autoConvert_v1_SubjectAccessReviewStatus_To_management_SubjectAccessReviewStatus(in *SubjectAccessReviewStatus, out *management.SubjectAccessReviewStatus, s conversion.Scope) error {
-	out.SubjectAccessReviewStatus = in.SubjectAccessReviewStatus
+	*out = *(*management.SubjectAccessReviewStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -10907,7 +10371,7 @@ func Convert_v1_SubjectAccessReviewStatus_To_management_SubjectAccessReviewStatu
 }
 
 func autoConvert_management_SubjectAccessReviewStatus_To_v1_SubjectAccessReviewStatus(in *management.SubjectAccessReviewStatus, out *SubjectAccessReviewStatus, s conversion.Scope) error {
-	out.SubjectAccessReviewStatus = in.SubjectAccessReviewStatus
+	*out = *(*SubjectAccessReviewStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11114,7 +10578,7 @@ func Convert_url_Values_To_v1_TaskLogOptions(in *url.Values, out *TaskLogOptions
 }
 
 func autoConvert_v1_TaskSpec_To_management_TaskSpec(in *TaskSpec, out *management.TaskSpec, s conversion.Scope) error {
-	out.TaskSpec = in.TaskSpec
+	*out = *(*management.TaskSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11124,7 +10588,7 @@ func Convert_v1_TaskSpec_To_management_TaskSpec(in *TaskSpec, out *management.Ta
 }
 
 func autoConvert_management_TaskSpec_To_v1_TaskSpec(in *management.TaskSpec, out *TaskSpec, s conversion.Scope) error {
-	out.TaskSpec = in.TaskSpec
+	*out = *(*TaskSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11134,9 +10598,7 @@ func Convert_management_TaskSpec_To_v1_TaskSpec(in *management.TaskSpec, out *Ta
 }
 
 func autoConvert_v1_TaskStatus_To_management_TaskStatus(in *TaskStatus, out *management.TaskStatus, s conversion.Scope) error {
-	out.TaskStatus = in.TaskStatus
-	out.Owner = (*storagev1.UserOrTeamEntity)(unsafe.Pointer(in.Owner))
-	out.Cluster = (*storagev1.EntityInfo)(unsafe.Pointer(in.Cluster))
+	*out = *(*management.TaskStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11146,9 +10608,7 @@ func Convert_v1_TaskStatus_To_management_TaskStatus(in *TaskStatus, out *managem
 }
 
 func autoConvert_management_TaskStatus_To_v1_TaskStatus(in *management.TaskStatus, out *TaskStatus, s conversion.Scope) error {
-	out.TaskStatus = in.TaskStatus
-	out.Owner = (*storagev1.UserOrTeamEntity)(unsafe.Pointer(in.Owner))
-	out.Cluster = (*storagev1.EntityInfo)(unsafe.Pointer(in.Cluster))
+	*out = *(*TaskStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11396,7 +10856,7 @@ func Convert_management_TeamPermissionsList_To_v1_TeamPermissionsList(in *manage
 }
 
 func autoConvert_v1_TeamSpec_To_management_TeamSpec(in *TeamSpec, out *management.TeamSpec, s conversion.Scope) error {
-	out.TeamSpec = in.TeamSpec
+	*out = *(*management.TeamSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11406,7 +10866,7 @@ func Convert_v1_TeamSpec_To_management_TeamSpec(in *TeamSpec, out *management.Te
 }
 
 func autoConvert_management_TeamSpec_To_v1_TeamSpec(in *management.TeamSpec, out *TeamSpec, s conversion.Scope) error {
-	out.TeamSpec = in.TeamSpec
+	*out = *(*TeamSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11416,7 +10876,7 @@ func Convert_management_TeamSpec_To_v1_TeamSpec(in *management.TeamSpec, out *Te
 }
 
 func autoConvert_v1_TeamStatus_To_management_TeamStatus(in *TeamStatus, out *management.TeamStatus, s conversion.Scope) error {
-	out.TeamStatus = in.TeamStatus
+	*out = *(*management.TeamStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11426,7 +10886,7 @@ func Convert_v1_TeamStatus_To_management_TeamStatus(in *TeamStatus, out *managem
 }
 
 func autoConvert_management_TeamStatus_To_v1_TeamStatus(in *management.TeamStatus, out *TeamStatus, s conversion.Scope) error {
-	out.TeamStatus = in.TeamStatus
+	*out = *(*TeamStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11490,9 +10950,7 @@ func Convert_management_TranslateDevsyResourceNameList_To_v1_TranslateDevsyResou
 }
 
 func autoConvert_v1_TranslateDevsyResourceNameSpec_To_management_TranslateDevsyResourceNameSpec(in *TranslateDevsyResourceNameSpec, out *management.TranslateDevsyResourceNameSpec, s conversion.Scope) error {
-	out.Name = in.Name
-	out.Namespace = in.Namespace
-	out.DevsyName = in.DevsyName
+	*out = *(*management.TranslateDevsyResourceNameSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11502,9 +10960,7 @@ func Convert_v1_TranslateDevsyResourceNameSpec_To_management_TranslateDevsyResou
 }
 
 func autoConvert_management_TranslateDevsyResourceNameSpec_To_v1_TranslateDevsyResourceNameSpec(in *management.TranslateDevsyResourceNameSpec, out *TranslateDevsyResourceNameSpec, s conversion.Scope) error {
-	out.Name = in.Name
-	out.Namespace = in.Namespace
-	out.DevsyName = in.DevsyName
+	*out = *(*TranslateDevsyResourceNameSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11514,7 +10970,7 @@ func Convert_management_TranslateDevsyResourceNameSpec_To_v1_TranslateDevsyResou
 }
 
 func autoConvert_v1_TranslateDevsyResourceNameStatus_To_management_TranslateDevsyResourceNameStatus(in *TranslateDevsyResourceNameStatus, out *management.TranslateDevsyResourceNameStatus, s conversion.Scope) error {
-	out.Name = in.Name
+	*out = *(*management.TranslateDevsyResourceNameStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11524,7 +10980,7 @@ func Convert_v1_TranslateDevsyResourceNameStatus_To_management_TranslateDevsyRes
 }
 
 func autoConvert_management_TranslateDevsyResourceNameStatus_To_v1_TranslateDevsyResourceNameStatus(in *management.TranslateDevsyResourceNameStatus, out *TranslateDevsyResourceNameStatus, s conversion.Scope) error {
-	out.Name = in.Name
+	*out = *(*TranslateDevsyResourceNameStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11588,6 +11044,7 @@ func Convert_management_UsageDownloadList_To_v1_UsageDownloadList(in *management
 }
 
 func autoConvert_v1_UsageDownloadSpec_To_management_UsageDownloadSpec(in *UsageDownloadSpec, out *management.UsageDownloadSpec, s conversion.Scope) error {
+	*out = *(*management.UsageDownloadSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11597,6 +11054,7 @@ func Convert_v1_UsageDownloadSpec_To_management_UsageDownloadSpec(in *UsageDownl
 }
 
 func autoConvert_management_UsageDownloadSpec_To_v1_UsageDownloadSpec(in *management.UsageDownloadSpec, out *UsageDownloadSpec, s conversion.Scope) error {
+	*out = *(*UsageDownloadSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11606,6 +11064,7 @@ func Convert_management_UsageDownloadSpec_To_v1_UsageDownloadSpec(in *management
 }
 
 func autoConvert_v1_UsageDownloadStatus_To_management_UsageDownloadStatus(in *UsageDownloadStatus, out *management.UsageDownloadStatus, s conversion.Scope) error {
+	*out = *(*management.UsageDownloadStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11615,6 +11074,7 @@ func Convert_v1_UsageDownloadStatus_To_management_UsageDownloadStatus(in *UsageD
 }
 
 func autoConvert_management_UsageDownloadStatus_To_v1_UsageDownloadStatus(in *management.UsageDownloadStatus, out *UsageDownloadStatus, s conversion.Scope) error {
+	*out = *(*UsageDownloadStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11744,8 +11204,7 @@ func Convert_management_UserClustersList_To_v1_UserClustersList(in *management.U
 }
 
 func autoConvert_v1_UserInfo_To_management_UserInfo(in *UserInfo, out *management.UserInfo, s conversion.Scope) error {
-	out.EntityInfo = in.EntityInfo
-	out.Teams = *(*[]*storagev1.EntityInfo)(unsafe.Pointer(&in.Teams))
+	*out = *(*management.UserInfo)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11755,8 +11214,7 @@ func Convert_v1_UserInfo_To_management_UserInfo(in *UserInfo, out *management.Us
 }
 
 func autoConvert_management_UserInfo_To_v1_UserInfo(in *management.UserInfo, out *UserInfo, s conversion.Scope) error {
-	out.EntityInfo = in.EntityInfo
-	out.Teams = *(*[]*storagev1.EntityInfo)(unsafe.Pointer(&in.Teams))
+	*out = *(*UserInfo)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11888,10 +11346,7 @@ func Convert_management_UserPermissionsList_To_v1_UserPermissionsList(in *manage
 }
 
 func autoConvert_v1_UserPermissionsRole_To_management_UserPermissionsRole(in *UserPermissionsRole, out *management.UserPermissionsRole, s conversion.Scope) error {
-	out.ClusterRole = in.ClusterRole
-	out.Role = in.Role
-	out.Namespace = in.Namespace
-	out.Rules = *(*[]rbacv1.PolicyRule)(unsafe.Pointer(&in.Rules))
+	*out = *(*management.UserPermissionsRole)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11901,10 +11356,7 @@ func Convert_v1_UserPermissionsRole_To_management_UserPermissionsRole(in *UserPe
 }
 
 func autoConvert_management_UserPermissionsRole_To_v1_UserPermissionsRole(in *management.UserPermissionsRole, out *UserPermissionsRole, s conversion.Scope) error {
-	out.ClusterRole = in.ClusterRole
-	out.Role = in.Role
-	out.Namespace = in.Namespace
-	out.Rules = *(*[]rbacv1.PolicyRule)(unsafe.Pointer(&in.Rules))
+	*out = *(*UserPermissionsRole)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11972,8 +11424,7 @@ func Convert_management_UserProfileList_To_v1_UserProfileList(in *management.Use
 }
 
 func autoConvert_v1_UserProfileSecret_To_management_UserProfileSecret(in *UserProfileSecret, out *management.UserProfileSecret, s conversion.Scope) error {
-	out.Type = in.Type
-	out.Data = in.Data
+	*out = *(*management.UserProfileSecret)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -11983,8 +11434,7 @@ func Convert_v1_UserProfileSecret_To_management_UserProfileSecret(in *UserProfil
 }
 
 func autoConvert_management_UserProfileSecret_To_v1_UserProfileSecret(in *management.UserProfileSecret, out *UserProfileSecret, s conversion.Scope) error {
-	out.Type = in.Type
-	out.Data = in.Data
+	*out = *(*UserProfileSecret)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12066,7 +11516,7 @@ func Convert_url_Values_To_v1_UserSpacesOptions(in *url.Values, out *UserSpacesO
 }
 
 func autoConvert_v1_UserSpec_To_management_UserSpec(in *UserSpec, out *management.UserSpec, s conversion.Scope) error {
-	out.UserSpec = in.UserSpec
+	*out = *(*management.UserSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12076,7 +11526,7 @@ func Convert_v1_UserSpec_To_management_UserSpec(in *UserSpec, out *management.Us
 }
 
 func autoConvert_management_UserSpec_To_v1_UserSpec(in *management.UserSpec, out *UserSpec, s conversion.Scope) error {
-	out.UserSpec = in.UserSpec
+	*out = *(*UserSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12086,7 +11536,7 @@ func Convert_management_UserSpec_To_v1_UserSpec(in *management.UserSpec, out *Us
 }
 
 func autoConvert_v1_UserStatus_To_management_UserStatus(in *UserStatus, out *management.UserStatus, s conversion.Scope) error {
-	out.UserStatus = in.UserStatus
+	*out = *(*management.UserStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12096,7 +11546,7 @@ func Convert_v1_UserStatus_To_management_UserStatus(in *UserStatus, out *managem
 }
 
 func autoConvert_management_UserStatus_To_v1_UserStatus(in *management.UserStatus, out *UserStatus, s conversion.Scope) error {
-	out.UserStatus = in.UserStatus
+	*out = *(*UserStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12240,7 +11690,7 @@ func Convert_management_VirtualClusterExternalDatabaseList_To_v1_VirtualClusterE
 }
 
 func autoConvert_v1_VirtualClusterExternalDatabaseSpec_To_management_VirtualClusterExternalDatabaseSpec(in *VirtualClusterExternalDatabaseSpec, out *management.VirtualClusterExternalDatabaseSpec, s conversion.Scope) error {
-	out.Connector = in.Connector
+	*out = *(*management.VirtualClusterExternalDatabaseSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12250,7 +11700,7 @@ func Convert_v1_VirtualClusterExternalDatabaseSpec_To_management_VirtualClusterE
 }
 
 func autoConvert_management_VirtualClusterExternalDatabaseSpec_To_v1_VirtualClusterExternalDatabaseSpec(in *management.VirtualClusterExternalDatabaseSpec, out *VirtualClusterExternalDatabaseSpec, s conversion.Scope) error {
-	out.Connector = in.Connector
+	*out = *(*VirtualClusterExternalDatabaseSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12260,7 +11710,7 @@ func Convert_management_VirtualClusterExternalDatabaseSpec_To_v1_VirtualClusterE
 }
 
 func autoConvert_v1_VirtualClusterExternalDatabaseStatus_To_management_VirtualClusterExternalDatabaseStatus(in *VirtualClusterExternalDatabaseStatus, out *management.VirtualClusterExternalDatabaseStatus, s conversion.Scope) error {
-	out.DataSource = in.DataSource
+	*out = *(*management.VirtualClusterExternalDatabaseStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12270,7 +11720,7 @@ func Convert_v1_VirtualClusterExternalDatabaseStatus_To_management_VirtualCluste
 }
 
 func autoConvert_management_VirtualClusterExternalDatabaseStatus_To_v1_VirtualClusterExternalDatabaseStatus(in *management.VirtualClusterExternalDatabaseStatus, out *VirtualClusterExternalDatabaseStatus, s conversion.Scope) error {
-	out.DataSource = in.DataSource
+	*out = *(*VirtualClusterExternalDatabaseStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12366,9 +11816,7 @@ func Convert_management_VirtualClusterInstanceKubeConfigList_To_v1_VirtualCluste
 }
 
 func autoConvert_v1_VirtualClusterInstanceKubeConfigSpec_To_management_VirtualClusterInstanceKubeConfigSpec(in *VirtualClusterInstanceKubeConfigSpec, out *management.VirtualClusterInstanceKubeConfigSpec, s conversion.Scope) error {
-	out.CertificateTTL = (*int32)(unsafe.Pointer(in.CertificateTTL))
-	out.Server = in.Server
-	out.ClientCert = in.ClientCert
+	*out = *(*management.VirtualClusterInstanceKubeConfigSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12378,9 +11826,7 @@ func Convert_v1_VirtualClusterInstanceKubeConfigSpec_To_management_VirtualCluste
 }
 
 func autoConvert_management_VirtualClusterInstanceKubeConfigSpec_To_v1_VirtualClusterInstanceKubeConfigSpec(in *management.VirtualClusterInstanceKubeConfigSpec, out *VirtualClusterInstanceKubeConfigSpec, s conversion.Scope) error {
-	out.CertificateTTL = (*int32)(unsafe.Pointer(in.CertificateTTL))
-	out.Server = in.Server
-	out.ClientCert = in.ClientCert
+	*out = *(*VirtualClusterInstanceKubeConfigSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12390,7 +11836,7 @@ func Convert_management_VirtualClusterInstanceKubeConfigSpec_To_v1_VirtualCluste
 }
 
 func autoConvert_v1_VirtualClusterInstanceKubeConfigStatus_To_management_VirtualClusterInstanceKubeConfigStatus(in *VirtualClusterInstanceKubeConfigStatus, out *management.VirtualClusterInstanceKubeConfigStatus, s conversion.Scope) error {
-	out.KubeConfig = in.KubeConfig
+	*out = *(*management.VirtualClusterInstanceKubeConfigStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12400,7 +11846,7 @@ func Convert_v1_VirtualClusterInstanceKubeConfigStatus_To_management_VirtualClus
 }
 
 func autoConvert_management_VirtualClusterInstanceKubeConfigStatus_To_v1_VirtualClusterInstanceKubeConfigStatus(in *management.VirtualClusterInstanceKubeConfigStatus, out *VirtualClusterInstanceKubeConfigStatus, s conversion.Scope) error {
-	out.KubeConfig = in.KubeConfig
+	*out = *(*VirtualClusterInstanceKubeConfigStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12632,7 +12078,7 @@ func Convert_management_VirtualClusterInstanceSnapshotList_To_v1_VirtualClusterI
 }
 
 func autoConvert_v1_VirtualClusterInstanceSnapshotStatus_To_management_VirtualClusterInstanceSnapshotStatus(in *VirtualClusterInstanceSnapshotStatus, out *management.VirtualClusterInstanceSnapshotStatus, s conversion.Scope) error {
-	out.SnapshotsTaken = *(*[]management.SnapshotTaken)(unsafe.Pointer(&in.SnapshotsTaken))
+	*out = *(*management.VirtualClusterInstanceSnapshotStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12642,7 +12088,7 @@ func Convert_v1_VirtualClusterInstanceSnapshotStatus_To_management_VirtualCluste
 }
 
 func autoConvert_management_VirtualClusterInstanceSnapshotStatus_To_v1_VirtualClusterInstanceSnapshotStatus(in *management.VirtualClusterInstanceSnapshotStatus, out *VirtualClusterInstanceSnapshotStatus, s conversion.Scope) error {
-	out.SnapshotsTaken = *(*[]SnapshotTaken)(unsafe.Pointer(&in.SnapshotsTaken))
+	*out = *(*VirtualClusterInstanceSnapshotStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12652,7 +12098,7 @@ func Convert_management_VirtualClusterInstanceSnapshotStatus_To_v1_VirtualCluste
 }
 
 func autoConvert_v1_VirtualClusterInstanceSpec_To_management_VirtualClusterInstanceSpec(in *VirtualClusterInstanceSpec, out *management.VirtualClusterInstanceSpec, s conversion.Scope) error {
-	out.VirtualClusterInstanceSpec = in.VirtualClusterInstanceSpec
+	*out = *(*management.VirtualClusterInstanceSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12662,7 +12108,7 @@ func Convert_v1_VirtualClusterInstanceSpec_To_management_VirtualClusterInstanceS
 }
 
 func autoConvert_management_VirtualClusterInstanceSpec_To_v1_VirtualClusterInstanceSpec(in *management.VirtualClusterInstanceSpec, out *VirtualClusterInstanceSpec, s conversion.Scope) error {
-	out.VirtualClusterInstanceSpec = in.VirtualClusterInstanceSpec
+	*out = *(*VirtualClusterInstanceSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12672,11 +12118,7 @@ func Convert_management_VirtualClusterInstanceSpec_To_v1_VirtualClusterInstanceS
 }
 
 func autoConvert_v1_VirtualClusterInstanceStatus_To_management_VirtualClusterInstanceStatus(in *VirtualClusterInstanceStatus, out *management.VirtualClusterInstanceStatus, s conversion.Scope) error {
-	out.VirtualClusterInstanceStatus = in.VirtualClusterInstanceStatus
-	out.SleepModeConfig = (*clusterv1.SleepModeConfig)(unsafe.Pointer(in.SleepModeConfig))
-	out.CanUse = in.CanUse
-	out.CanUpdate = in.CanUpdate
-	out.Online = in.Online
+	*out = *(*management.VirtualClusterInstanceStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12686,11 +12128,7 @@ func Convert_v1_VirtualClusterInstanceStatus_To_management_VirtualClusterInstanc
 }
 
 func autoConvert_management_VirtualClusterInstanceStatus_To_v1_VirtualClusterInstanceStatus(in *management.VirtualClusterInstanceStatus, out *VirtualClusterInstanceStatus, s conversion.Scope) error {
-	out.VirtualClusterInstanceStatus = in.VirtualClusterInstanceStatus
-	out.SleepModeConfig = (*clusterv1.SleepModeConfig)(unsafe.Pointer(in.SleepModeConfig))
-	out.CanUse = in.CanUse
-	out.CanUpdate = in.CanUpdate
-	out.Online = in.Online
+	*out = *(*VirtualClusterInstanceStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12754,6 +12192,7 @@ func Convert_management_VirtualClusterNodeAccessKeyList_To_v1_VirtualClusterNode
 }
 
 func autoConvert_v1_VirtualClusterNodeAccessKeySpec_To_management_VirtualClusterNodeAccessKeySpec(in *VirtualClusterNodeAccessKeySpec, out *management.VirtualClusterNodeAccessKeySpec, s conversion.Scope) error {
+	*out = *(*management.VirtualClusterNodeAccessKeySpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12763,6 +12202,7 @@ func Convert_v1_VirtualClusterNodeAccessKeySpec_To_management_VirtualClusterNode
 }
 
 func autoConvert_management_VirtualClusterNodeAccessKeySpec_To_v1_VirtualClusterNodeAccessKeySpec(in *management.VirtualClusterNodeAccessKeySpec, out *VirtualClusterNodeAccessKeySpec, s conversion.Scope) error {
+	*out = *(*VirtualClusterNodeAccessKeySpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12772,7 +12212,7 @@ func Convert_management_VirtualClusterNodeAccessKeySpec_To_v1_VirtualClusterNode
 }
 
 func autoConvert_v1_VirtualClusterNodeAccessKeyStatus_To_management_VirtualClusterNodeAccessKeyStatus(in *VirtualClusterNodeAccessKeyStatus, out *management.VirtualClusterNodeAccessKeyStatus, s conversion.Scope) error {
-	out.AccessKey = in.AccessKey
+	*out = *(*management.VirtualClusterNodeAccessKeyStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12782,7 +12222,7 @@ func Convert_v1_VirtualClusterNodeAccessKeyStatus_To_management_VirtualClusterNo
 }
 
 func autoConvert_management_VirtualClusterNodeAccessKeyStatus_To_v1_VirtualClusterNodeAccessKeyStatus(in *management.VirtualClusterNodeAccessKeyStatus, out *VirtualClusterNodeAccessKeyStatus, s conversion.Scope) error {
-	out.AccessKey = in.AccessKey
+	*out = *(*VirtualClusterNodeAccessKeyStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12792,13 +12232,7 @@ func Convert_management_VirtualClusterNodeAccessKeyStatus_To_v1_VirtualClusterNo
 }
 
 func autoConvert_v1_VirtualClusterRole_To_management_VirtualClusterRole(in *VirtualClusterRole, out *management.VirtualClusterRole, s conversion.Scope) error {
-	if err := Convert_v1_ObjectName_To_management_ObjectName(&in.ObjectName, &out.ObjectName, s); err != nil {
-		return err
-	}
-	out.Role = in.Role
-	if err := Convert_v1_AssignedVia_To_management_AssignedVia(&in.AssignedVia, &out.AssignedVia, s); err != nil {
-		return err
-	}
+	*out = *(*management.VirtualClusterRole)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12808,13 +12242,7 @@ func Convert_v1_VirtualClusterRole_To_management_VirtualClusterRole(in *VirtualC
 }
 
 func autoConvert_management_VirtualClusterRole_To_v1_VirtualClusterRole(in *management.VirtualClusterRole, out *VirtualClusterRole, s conversion.Scope) error {
-	if err := Convert_management_ObjectName_To_v1_ObjectName(&in.ObjectName, &out.ObjectName, s); err != nil {
-		return err
-	}
-	out.Role = in.Role
-	if err := Convert_management_AssignedVia_To_v1_AssignedVia(&in.AssignedVia, &out.AssignedVia, s); err != nil {
-		return err
-	}
+	*out = *(*VirtualClusterRole)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12878,7 +12306,7 @@ func Convert_management_VirtualClusterSchemaList_To_v1_VirtualClusterSchemaList(
 }
 
 func autoConvert_v1_VirtualClusterSchemaSpec_To_management_VirtualClusterSchemaSpec(in *VirtualClusterSchemaSpec, out *management.VirtualClusterSchemaSpec, s conversion.Scope) error {
-	out.Version = in.Version
+	*out = *(*management.VirtualClusterSchemaSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12888,7 +12316,7 @@ func Convert_v1_VirtualClusterSchemaSpec_To_management_VirtualClusterSchemaSpec(
 }
 
 func autoConvert_management_VirtualClusterSchemaSpec_To_v1_VirtualClusterSchemaSpec(in *management.VirtualClusterSchemaSpec, out *VirtualClusterSchemaSpec, s conversion.Scope) error {
-	out.Version = in.Version
+	*out = *(*VirtualClusterSchemaSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12898,8 +12326,7 @@ func Convert_management_VirtualClusterSchemaSpec_To_v1_VirtualClusterSchemaSpec(
 }
 
 func autoConvert_v1_VirtualClusterSchemaStatus_To_management_VirtualClusterSchemaStatus(in *VirtualClusterSchemaStatus, out *management.VirtualClusterSchemaStatus, s conversion.Scope) error {
-	out.Schema = in.Schema
-	out.DefaultValues = in.DefaultValues
+	*out = *(*management.VirtualClusterSchemaStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12909,8 +12336,7 @@ func Convert_v1_VirtualClusterSchemaStatus_To_management_VirtualClusterSchemaSta
 }
 
 func autoConvert_management_VirtualClusterSchemaStatus_To_v1_VirtualClusterSchemaStatus(in *management.VirtualClusterSchemaStatus, out *VirtualClusterSchemaStatus, s conversion.Scope) error {
-	out.Schema = in.Schema
-	out.DefaultValues = in.DefaultValues
+	*out = *(*VirtualClusterSchemaStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12974,12 +12400,7 @@ func Convert_management_VirtualClusterStandaloneList_To_v1_VirtualClusterStandal
 }
 
 func autoConvert_v1_VirtualClusterStandaloneSpec_To_management_VirtualClusterStandaloneSpec(in *VirtualClusterStandaloneSpec, out *management.VirtualClusterStandaloneSpec, s conversion.Scope) error {
-	if err := Convert_v1_StandaloneEtcdPeer_To_management_StandaloneEtcdPeer(&in.CurrentPeer, &out.CurrentPeer, s); err != nil {
-		return err
-	}
-	if err := Convert_v1_StandalonePKI_To_management_StandalonePKI(&in.CurrentPKI, &out.CurrentPKI, s); err != nil {
-		return err
-	}
+	*out = *(*management.VirtualClusterStandaloneSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -12989,12 +12410,7 @@ func Convert_v1_VirtualClusterStandaloneSpec_To_management_VirtualClusterStandal
 }
 
 func autoConvert_management_VirtualClusterStandaloneSpec_To_v1_VirtualClusterStandaloneSpec(in *management.VirtualClusterStandaloneSpec, out *VirtualClusterStandaloneSpec, s conversion.Scope) error {
-	if err := Convert_management_StandaloneEtcdPeer_To_v1_StandaloneEtcdPeer(&in.CurrentPeer, &out.CurrentPeer, s); err != nil {
-		return err
-	}
-	if err := Convert_management_StandalonePKI_To_v1_StandalonePKI(&in.CurrentPKI, &out.CurrentPKI, s); err != nil {
-		return err
-	}
+	*out = *(*VirtualClusterStandaloneSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -13004,10 +12420,7 @@ func Convert_management_VirtualClusterStandaloneSpec_To_v1_VirtualClusterStandal
 }
 
 func autoConvert_v1_VirtualClusterStandaloneStatus_To_management_VirtualClusterStandaloneStatus(in *VirtualClusterStandaloneStatus, out *management.VirtualClusterStandaloneStatus, s conversion.Scope) error {
-	out.ETCDPeers = *(*[]management.StandaloneEtcdPeerCoordinator)(unsafe.Pointer(&in.ETCDPeers))
-	if err := Convert_v1_StandalonePKI_To_management_StandalonePKI(&in.PKI, &out.PKI, s); err != nil {
-		return err
-	}
+	*out = *(*management.VirtualClusterStandaloneStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -13017,10 +12430,7 @@ func Convert_v1_VirtualClusterStandaloneStatus_To_management_VirtualClusterStand
 }
 
 func autoConvert_management_VirtualClusterStandaloneStatus_To_v1_VirtualClusterStandaloneStatus(in *management.VirtualClusterStandaloneStatus, out *VirtualClusterStandaloneStatus, s conversion.Scope) error {
-	out.ETCDPeers = *(*[]StandaloneEtcdPeerCoordinator)(unsafe.Pointer(&in.ETCDPeers))
-	if err := Convert_management_StandalonePKI_To_v1_StandalonePKI(&in.PKI, &out.PKI, s); err != nil {
-		return err
-	}
+	*out = *(*VirtualClusterStandaloneStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -13084,7 +12494,7 @@ func Convert_management_VirtualClusterTemplateList_To_v1_VirtualClusterTemplateL
 }
 
 func autoConvert_v1_VirtualClusterTemplateSpec_To_management_VirtualClusterTemplateSpec(in *VirtualClusterTemplateSpec, out *management.VirtualClusterTemplateSpec, s conversion.Scope) error {
-	out.VirtualClusterTemplateSpec = in.VirtualClusterTemplateSpec
+	*out = *(*management.VirtualClusterTemplateSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -13094,7 +12504,7 @@ func Convert_v1_VirtualClusterTemplateSpec_To_management_VirtualClusterTemplateS
 }
 
 func autoConvert_management_VirtualClusterTemplateSpec_To_v1_VirtualClusterTemplateSpec(in *management.VirtualClusterTemplateSpec, out *VirtualClusterTemplateSpec, s conversion.Scope) error {
-	out.VirtualClusterTemplateSpec = in.VirtualClusterTemplateSpec
+	*out = *(*VirtualClusterTemplateSpec)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -13104,8 +12514,7 @@ func Convert_management_VirtualClusterTemplateSpec_To_v1_VirtualClusterTemplateS
 }
 
 func autoConvert_v1_VirtualClusterTemplateStatus_To_management_VirtualClusterTemplateStatus(in *VirtualClusterTemplateStatus, out *management.VirtualClusterTemplateStatus, s conversion.Scope) error {
-	out.VirtualClusterTemplateStatus = in.VirtualClusterTemplateStatus
-	out.Apps = *(*[]*storagev1.EntityInfo)(unsafe.Pointer(&in.Apps))
+	*out = *(*management.VirtualClusterTemplateStatus)(unsafe.Pointer(in))
 	return nil
 }
 
@@ -13115,8 +12524,7 @@ func Convert_v1_VirtualClusterTemplateStatus_To_management_VirtualClusterTemplat
 }
 
 func autoConvert_management_VirtualClusterTemplateStatus_To_v1_VirtualClusterTemplateStatus(in *management.VirtualClusterTemplateStatus, out *VirtualClusterTemplateStatus, s conversion.Scope) error {
-	out.VirtualClusterTemplateStatus = in.VirtualClusterTemplateStatus
-	out.Apps = *(*[]*storagev1.EntityInfo)(unsafe.Pointer(&in.Apps))
+	*out = *(*VirtualClusterTemplateStatus)(unsafe.Pointer(in))
 	return nil
 }
 

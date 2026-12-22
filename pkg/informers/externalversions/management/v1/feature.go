@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // FeatureInformer provides access to a shared informer and lister for
-// Features.
+// Features. Prefer using the type-safe variant (see [TypedFeatureInformer]).
 type FeatureInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.FeatureLister
 }
+
+// TypedFeatureInformer provides access to a shared informer and lister for
+// Features, including the type-safe TypedInformer variant.
+// It is a superset of FeatureInformer.
+type TypedFeatureInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() FeatureIndexInformer
+	Lister() managementv1.FeatureLister
+}
+
+// FeatureIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type FeatureIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.Feature]
+
+// FeatureHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for Feature.
+type FeatureHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.Feature]
+
+// FeatureDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for Feature.
+type FeatureDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.Feature]
+
+// FeatureFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for Feature.
+type FeatureFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.Feature]
+
+// FeatureIndexers is a specialization of [cache.TypedIndexers] for Feature.
+type FeatureIndexers = cache.TypedIndexers[*apismanagementv1.Feature]
+
+// DeletedFeature is a specialization of [cache.DeletedObject] for Feature.
+type DeletedFeature = cache.DeletedObject[*apismanagementv1.Feature]
 
 type featureInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type featureInformer struct {
 // NewFeatureInformer constructs a new informer for Feature type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFeatureInformer]).
 func NewFeatureInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredFeatureInformer(client, resyncPeriod, indexers, nil)
+	return NewFeatureInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedFeatureInformer constructs a new informer for Feature type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFeatureInformer(client versioned.Interface, resyncPeriod time.Duration, indexers FeatureIndexers) FeatureIndexInformer {
+	return NewTypedFeatureInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredFeatureInformer constructs a new informer for Feature type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredFeatureInformer]).
 func NewFilteredFeatureInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedFeatureInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredFeatureInformer constructs a new informer for Feature type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredFeatureInformer(client versioned.Interface, resyncPeriod time.Duration, indexers FeatureIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) FeatureIndexInformer {
+	return NewTypedFeatureInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewFeatureInformerWithOptions constructs a new informer for Feature type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFeatureInformerWithOptions]).
+func NewFeatureInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedFeatureInformerWithOptions(client, options)
+}
+
+// NewTypedFeatureInformerWithOptions constructs a new informer for Feature type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFeatureInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) FeatureIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "features"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.Feature](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().Features().List(context.Background(), options)
+				return client.ManagementV1().Features().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().Features().Watch(context.Background(), options)
+				return client.ManagementV1().Features().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().Features().List(ctx, options)
+				return client.ManagementV1().Features().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().Features().Watch(ctx, options)
+				return client.ManagementV1().Features().Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.Feature{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *featureInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredFeatureInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedFeatureInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *featureInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.Feature{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *featureInformer) TypedInformer() FeatureIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.Feature](f.factory.InformerFor(&apismanagementv1.Feature{}, f.defaultInformer))
 }
 
 func (f *featureInformer) Lister() managementv1.FeatureLister {
 	return managementv1.NewFeatureLister(f.Informer().GetIndexer())
+}
+
+// ToTypedFeatureInformer converts an untyped informer into a TypedFeatureInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *Feature. If that is not the case, calling type-safe methods of the returned
+// TypedFeatureInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedFeatureInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedFeatureInformer(informer FeatureInformer) TypedFeatureInformer {
+	if informer, ok := informer.(TypedFeatureInformer); ok {
+		return informer
+	}
+	return &featureTypedInformerAdapter{informer}
+}
+
+type featureTypedInformerAdapter struct {
+	FeatureInformer
+}
+
+func (a *featureTypedInformerAdapter) TypedInformer() FeatureIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.Feature](a.Informer())
+}
+
+// ToFeatureIndexInformer converts an untyped informer into a FeatureIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *Feature. If that is not the case, calling type-safe methods of the returned
+// FeatureIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a FeatureIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToFeatureIndexInformer(informer cache.SharedIndexInformer) FeatureIndexInformer {
+	if informer, ok := informer.(FeatureIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.Feature](informer)
 }
