@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.60](https://github.com/devsy-org/api/compare/v1.0.59...v1.0.60) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** update module github.com/urfave/cli/v3 to v3.16.1 ([#143](https://github.com/devsy-org/api/issues/143)) ([64b2ab4](https://github.com/devsy-org/api/commit/64b2ab410cd19e006c32e7284b6f584a63fbff9e))
+
 ## [1.0.59](https://github.com/devsy-org/api/compare/v1.0.58...v1.0.59) (2026-12-21)
 
 
