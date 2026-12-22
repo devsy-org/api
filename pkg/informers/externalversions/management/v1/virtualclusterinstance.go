@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // VirtualClusterInstanceInformer provides access to a shared informer and lister for
-// VirtualClusterInstances.
+// VirtualClusterInstances. Prefer using the type-safe variant (see [TypedVirtualClusterInstanceInformer]).
 type VirtualClusterInstanceInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.VirtualClusterInstanceLister
 }
+
+// TypedVirtualClusterInstanceInformer provides access to a shared informer and lister for
+// VirtualClusterInstances, including the type-safe TypedInformer variant.
+// It is a superset of VirtualClusterInstanceInformer.
+type TypedVirtualClusterInstanceInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() VirtualClusterInstanceIndexInformer
+	Lister() managementv1.VirtualClusterInstanceLister
+}
+
+// VirtualClusterInstanceIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type VirtualClusterInstanceIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.VirtualClusterInstance]
+
+// VirtualClusterInstanceHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for VirtualClusterInstance.
+type VirtualClusterInstanceHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.VirtualClusterInstance]
+
+// VirtualClusterInstanceDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for VirtualClusterInstance.
+type VirtualClusterInstanceDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.VirtualClusterInstance]
+
+// VirtualClusterInstanceFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for VirtualClusterInstance.
+type VirtualClusterInstanceFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.VirtualClusterInstance]
+
+// VirtualClusterInstanceIndexers is a specialization of [cache.TypedIndexers] for VirtualClusterInstance.
+type VirtualClusterInstanceIndexers = cache.TypedIndexers[*apismanagementv1.VirtualClusterInstance]
+
+// DeletedVirtualClusterInstance is a specialization of [cache.DeletedObject] for VirtualClusterInstance.
+type DeletedVirtualClusterInstance = cache.DeletedObject[*apismanagementv1.VirtualClusterInstance]
 
 type virtualClusterInstanceInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -32,55 +61,132 @@ type virtualClusterInstanceInformer struct {
 // NewVirtualClusterInstanceInformer constructs a new informer for VirtualClusterInstance type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedVirtualClusterInstanceInformer]).
 func NewVirtualClusterInstanceInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredVirtualClusterInstanceInformer(client, namespace, resyncPeriod, indexers, nil)
+	return NewVirtualClusterInstanceInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedVirtualClusterInstanceInformer constructs a new informer for VirtualClusterInstance type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedVirtualClusterInstanceInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers VirtualClusterInstanceIndexers) VirtualClusterInstanceIndexInformer {
+	return NewTypedVirtualClusterInstanceInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredVirtualClusterInstanceInformer constructs a new informer for VirtualClusterInstance type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredVirtualClusterInstanceInformer]).
 func NewFilteredVirtualClusterInstanceInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedVirtualClusterInstanceInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredVirtualClusterInstanceInformer constructs a new informer for VirtualClusterInstance type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredVirtualClusterInstanceInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers VirtualClusterInstanceIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) VirtualClusterInstanceIndexInformer {
+	return NewTypedVirtualClusterInstanceInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewVirtualClusterInstanceInformerWithOptions constructs a new informer for VirtualClusterInstance type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedVirtualClusterInstanceInformerWithOptions]).
+func NewVirtualClusterInstanceInformerWithOptions(client versioned.Interface, namespace string, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedVirtualClusterInstanceInformerWithOptions(client, namespace, options)
+}
+
+// NewTypedVirtualClusterInstanceInformerWithOptions constructs a new informer for VirtualClusterInstance type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedVirtualClusterInstanceInformerWithOptions(client versioned.Interface, namespace string, options internalinterfaces.InformerOptions) VirtualClusterInstanceIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "virtualclusterinstances"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.VirtualClusterInstance](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().VirtualClusterInstances(namespace).List(context.Background(), options)
+				return client.ManagementV1().VirtualClusterInstances(namespace).List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().VirtualClusterInstances(namespace).Watch(context.Background(), options)
+				return client.ManagementV1().VirtualClusterInstances(namespace).Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().VirtualClusterInstances(namespace).List(ctx, options)
+				return client.ManagementV1().VirtualClusterInstances(namespace).List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().VirtualClusterInstances(namespace).Watch(ctx, options)
+				return client.ManagementV1().VirtualClusterInstances(namespace).Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.VirtualClusterInstance{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *virtualClusterInstanceInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredVirtualClusterInstanceInformer(client, f.namespace, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedVirtualClusterInstanceInformerWithOptions(client, f.namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *virtualClusterInstanceInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.VirtualClusterInstance{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *virtualClusterInstanceInformer) TypedInformer() VirtualClusterInstanceIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.VirtualClusterInstance](f.factory.InformerFor(&apismanagementv1.VirtualClusterInstance{}, f.defaultInformer))
 }
 
 func (f *virtualClusterInstanceInformer) Lister() managementv1.VirtualClusterInstanceLister {
 	return managementv1.NewVirtualClusterInstanceLister(f.Informer().GetIndexer())
+}
+
+// ToTypedVirtualClusterInstanceInformer converts an untyped informer into a TypedVirtualClusterInstanceInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *VirtualClusterInstance. If that is not the case, calling type-safe methods of the returned
+// TypedVirtualClusterInstanceInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedVirtualClusterInstanceInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedVirtualClusterInstanceInformer(informer VirtualClusterInstanceInformer) TypedVirtualClusterInstanceInformer {
+	if informer, ok := informer.(TypedVirtualClusterInstanceInformer); ok {
+		return informer
+	}
+	return &virtualClusterInstanceTypedInformerAdapter{informer}
+}
+
+type virtualClusterInstanceTypedInformerAdapter struct {
+	VirtualClusterInstanceInformer
+}
+
+func (a *virtualClusterInstanceTypedInformerAdapter) TypedInformer() VirtualClusterInstanceIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.VirtualClusterInstance](a.Informer())
+}
+
+// ToVirtualClusterInstanceIndexInformer converts an untyped informer into a VirtualClusterInstanceIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *VirtualClusterInstance. If that is not the case, calling type-safe methods of the returned
+// VirtualClusterInstanceIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a VirtualClusterInstanceIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToVirtualClusterInstanceIndexInformer(informer cache.SharedIndexInformer) VirtualClusterInstanceIndexInformer {
+	if informer, ok := informer.(VirtualClusterInstanceIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.VirtualClusterInstance](informer)
 }

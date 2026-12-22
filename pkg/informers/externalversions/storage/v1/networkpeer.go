@@ -12,16 +12,45 @@ import (
 	storagev1 "github.com/devsy-org/api/pkg/listers/storage/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // NetworkPeerInformer provides access to a shared informer and lister for
-// NetworkPeers.
+// NetworkPeers. Prefer using the type-safe variant (see [TypedNetworkPeerInformer]).
 type NetworkPeerInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() storagev1.NetworkPeerLister
 }
+
+// TypedNetworkPeerInformer provides access to a shared informer and lister for
+// NetworkPeers, including the type-safe TypedInformer variant.
+// It is a superset of NetworkPeerInformer.
+type TypedNetworkPeerInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() NetworkPeerIndexInformer
+	Lister() storagev1.NetworkPeerLister
+}
+
+// NetworkPeerIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type NetworkPeerIndexInformer cache.TypedSharedIndexInformer[*apisstoragev1.NetworkPeer]
+
+// NetworkPeerHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for NetworkPeer.
+type NetworkPeerHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apisstoragev1.NetworkPeer]
+
+// NetworkPeerDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for NetworkPeer.
+type NetworkPeerDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apisstoragev1.NetworkPeer]
+
+// NetworkPeerFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for NetworkPeer.
+type NetworkPeerFilteringHandler = cache.TypedFilteringResourceEventHandler[*apisstoragev1.NetworkPeer]
+
+// NetworkPeerIndexers is a specialization of [cache.TypedIndexers] for NetworkPeer.
+type NetworkPeerIndexers = cache.TypedIndexers[*apisstoragev1.NetworkPeer]
+
+// DeletedNetworkPeer is a specialization of [cache.DeletedObject] for NetworkPeer.
+type DeletedNetworkPeer = cache.DeletedObject[*apisstoragev1.NetworkPeer]
 
 type networkPeerInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type networkPeerInformer struct {
 // NewNetworkPeerInformer constructs a new informer for NetworkPeer type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedNetworkPeerInformer]).
 func NewNetworkPeerInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredNetworkPeerInformer(client, resyncPeriod, indexers, nil)
+	return NewNetworkPeerInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedNetworkPeerInformer constructs a new informer for NetworkPeer type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedNetworkPeerInformer(client versioned.Interface, resyncPeriod time.Duration, indexers NetworkPeerIndexers) NetworkPeerIndexInformer {
+	return NewTypedNetworkPeerInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredNetworkPeerInformer constructs a new informer for NetworkPeer type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredNetworkPeerInformer]).
 func NewFilteredNetworkPeerInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedNetworkPeerInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredNetworkPeerInformer constructs a new informer for NetworkPeer type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredNetworkPeerInformer(client versioned.Interface, resyncPeriod time.Duration, indexers NetworkPeerIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) NetworkPeerIndexInformer {
+	return NewTypedNetworkPeerInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewNetworkPeerInformerWithOptions constructs a new informer for NetworkPeer type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedNetworkPeerInformerWithOptions]).
+func NewNetworkPeerInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedNetworkPeerInformerWithOptions(client, options)
+}
+
+// NewTypedNetworkPeerInformerWithOptions constructs a new informer for NetworkPeer type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedNetworkPeerInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) NetworkPeerIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "storage.devsy.sh", Version: "v1", Resource: "networkpeers"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apisstoragev1.NetworkPeer](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.StorageV1().NetworkPeers().List(context.Background(), options)
+				return client.StorageV1().NetworkPeers().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.StorageV1().NetworkPeers().Watch(context.Background(), options)
+				return client.StorageV1().NetworkPeers().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.StorageV1().NetworkPeers().List(ctx, options)
+				return client.StorageV1().NetworkPeers().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.StorageV1().NetworkPeers().Watch(ctx, options)
+				return client.StorageV1().NetworkPeers().Watch(ctx, opts)
 			},
 		}, client),
 		&apisstoragev1.NetworkPeer{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *networkPeerInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredNetworkPeerInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedNetworkPeerInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *networkPeerInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apisstoragev1.NetworkPeer{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *networkPeerInformer) TypedInformer() NetworkPeerIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apisstoragev1.NetworkPeer](f.factory.InformerFor(&apisstoragev1.NetworkPeer{}, f.defaultInformer))
 }
 
 func (f *networkPeerInformer) Lister() storagev1.NetworkPeerLister {
 	return storagev1.NewNetworkPeerLister(f.Informer().GetIndexer())
+}
+
+// ToTypedNetworkPeerInformer converts an untyped informer into a TypedNetworkPeerInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *NetworkPeer. If that is not the case, calling type-safe methods of the returned
+// TypedNetworkPeerInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedNetworkPeerInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedNetworkPeerInformer(informer NetworkPeerInformer) TypedNetworkPeerInformer {
+	if informer, ok := informer.(TypedNetworkPeerInformer); ok {
+		return informer
+	}
+	return &networkPeerTypedInformerAdapter{informer}
+}
+
+type networkPeerTypedInformerAdapter struct {
+	NetworkPeerInformer
+}
+
+func (a *networkPeerTypedInformerAdapter) TypedInformer() NetworkPeerIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apisstoragev1.NetworkPeer](a.Informer())
+}
+
+// ToNetworkPeerIndexInformer converts an untyped informer into a NetworkPeerIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *NetworkPeer. If that is not the case, calling type-safe methods of the returned
+// NetworkPeerIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a NetworkPeerIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToNetworkPeerIndexInformer(informer cache.SharedIndexInformer) NetworkPeerIndexInformer {
+	if informer, ok := informer.(NetworkPeerIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apisstoragev1.NetworkPeer](informer)
 }

@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // RedirectTokenInformer provides access to a shared informer and lister for
-// RedirectTokens.
+// RedirectTokens. Prefer using the type-safe variant (see [TypedRedirectTokenInformer]).
 type RedirectTokenInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.RedirectTokenLister
 }
+
+// TypedRedirectTokenInformer provides access to a shared informer and lister for
+// RedirectTokens, including the type-safe TypedInformer variant.
+// It is a superset of RedirectTokenInformer.
+type TypedRedirectTokenInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() RedirectTokenIndexInformer
+	Lister() managementv1.RedirectTokenLister
+}
+
+// RedirectTokenIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type RedirectTokenIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.RedirectToken]
+
+// RedirectTokenHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for RedirectToken.
+type RedirectTokenHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.RedirectToken]
+
+// RedirectTokenDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for RedirectToken.
+type RedirectTokenDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.RedirectToken]
+
+// RedirectTokenFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for RedirectToken.
+type RedirectTokenFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.RedirectToken]
+
+// RedirectTokenIndexers is a specialization of [cache.TypedIndexers] for RedirectToken.
+type RedirectTokenIndexers = cache.TypedIndexers[*apismanagementv1.RedirectToken]
+
+// DeletedRedirectToken is a specialization of [cache.DeletedObject] for RedirectToken.
+type DeletedRedirectToken = cache.DeletedObject[*apismanagementv1.RedirectToken]
 
 type redirectTokenInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type redirectTokenInformer struct {
 // NewRedirectTokenInformer constructs a new informer for RedirectToken type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedRedirectTokenInformer]).
 func NewRedirectTokenInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredRedirectTokenInformer(client, resyncPeriod, indexers, nil)
+	return NewRedirectTokenInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedRedirectTokenInformer constructs a new informer for RedirectToken type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedRedirectTokenInformer(client versioned.Interface, resyncPeriod time.Duration, indexers RedirectTokenIndexers) RedirectTokenIndexInformer {
+	return NewTypedRedirectTokenInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredRedirectTokenInformer constructs a new informer for RedirectToken type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredRedirectTokenInformer]).
 func NewFilteredRedirectTokenInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedRedirectTokenInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredRedirectTokenInformer constructs a new informer for RedirectToken type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredRedirectTokenInformer(client versioned.Interface, resyncPeriod time.Duration, indexers RedirectTokenIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) RedirectTokenIndexInformer {
+	return NewTypedRedirectTokenInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewRedirectTokenInformerWithOptions constructs a new informer for RedirectToken type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedRedirectTokenInformerWithOptions]).
+func NewRedirectTokenInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedRedirectTokenInformerWithOptions(client, options)
+}
+
+// NewTypedRedirectTokenInformerWithOptions constructs a new informer for RedirectToken type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedRedirectTokenInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) RedirectTokenIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "redirecttokens"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.RedirectToken](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().RedirectTokens().List(context.Background(), options)
+				return client.ManagementV1().RedirectTokens().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().RedirectTokens().Watch(context.Background(), options)
+				return client.ManagementV1().RedirectTokens().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().RedirectTokens().List(ctx, options)
+				return client.ManagementV1().RedirectTokens().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().RedirectTokens().Watch(ctx, options)
+				return client.ManagementV1().RedirectTokens().Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.RedirectToken{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *redirectTokenInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredRedirectTokenInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedRedirectTokenInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *redirectTokenInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.RedirectToken{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *redirectTokenInformer) TypedInformer() RedirectTokenIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.RedirectToken](f.factory.InformerFor(&apismanagementv1.RedirectToken{}, f.defaultInformer))
 }
 
 func (f *redirectTokenInformer) Lister() managementv1.RedirectTokenLister {
 	return managementv1.NewRedirectTokenLister(f.Informer().GetIndexer())
+}
+
+// ToTypedRedirectTokenInformer converts an untyped informer into a TypedRedirectTokenInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *RedirectToken. If that is not the case, calling type-safe methods of the returned
+// TypedRedirectTokenInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedRedirectTokenInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedRedirectTokenInformer(informer RedirectTokenInformer) TypedRedirectTokenInformer {
+	if informer, ok := informer.(TypedRedirectTokenInformer); ok {
+		return informer
+	}
+	return &redirectTokenTypedInformerAdapter{informer}
+}
+
+type redirectTokenTypedInformerAdapter struct {
+	RedirectTokenInformer
+}
+
+func (a *redirectTokenTypedInformerAdapter) TypedInformer() RedirectTokenIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.RedirectToken](a.Informer())
+}
+
+// ToRedirectTokenIndexInformer converts an untyped informer into a RedirectTokenIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *RedirectToken. If that is not the case, calling type-safe methods of the returned
+// RedirectTokenIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a RedirectTokenIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToRedirectTokenIndexInformer(informer cache.SharedIndexInformer) RedirectTokenIndexInformer {
+	if informer, ok := informer.(RedirectTokenIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.RedirectToken](informer)
 }

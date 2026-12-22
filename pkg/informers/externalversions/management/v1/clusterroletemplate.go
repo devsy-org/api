@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // ClusterRoleTemplateInformer provides access to a shared informer and lister for
-// ClusterRoleTemplates.
+// ClusterRoleTemplates. Prefer using the type-safe variant (see [TypedClusterRoleTemplateInformer]).
 type ClusterRoleTemplateInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.ClusterRoleTemplateLister
 }
+
+// TypedClusterRoleTemplateInformer provides access to a shared informer and lister for
+// ClusterRoleTemplates, including the type-safe TypedInformer variant.
+// It is a superset of ClusterRoleTemplateInformer.
+type TypedClusterRoleTemplateInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() ClusterRoleTemplateIndexInformer
+	Lister() managementv1.ClusterRoleTemplateLister
+}
+
+// ClusterRoleTemplateIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type ClusterRoleTemplateIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.ClusterRoleTemplate]
+
+// ClusterRoleTemplateHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for ClusterRoleTemplate.
+type ClusterRoleTemplateHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.ClusterRoleTemplate]
+
+// ClusterRoleTemplateDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for ClusterRoleTemplate.
+type ClusterRoleTemplateDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.ClusterRoleTemplate]
+
+// ClusterRoleTemplateFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for ClusterRoleTemplate.
+type ClusterRoleTemplateFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.ClusterRoleTemplate]
+
+// ClusterRoleTemplateIndexers is a specialization of [cache.TypedIndexers] for ClusterRoleTemplate.
+type ClusterRoleTemplateIndexers = cache.TypedIndexers[*apismanagementv1.ClusterRoleTemplate]
+
+// DeletedClusterRoleTemplate is a specialization of [cache.DeletedObject] for ClusterRoleTemplate.
+type DeletedClusterRoleTemplate = cache.DeletedObject[*apismanagementv1.ClusterRoleTemplate]
 
 type clusterRoleTemplateInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type clusterRoleTemplateInformer struct {
 // NewClusterRoleTemplateInformer constructs a new informer for ClusterRoleTemplate type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedClusterRoleTemplateInformer]).
 func NewClusterRoleTemplateInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredClusterRoleTemplateInformer(client, resyncPeriod, indexers, nil)
+	return NewClusterRoleTemplateInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedClusterRoleTemplateInformer constructs a new informer for ClusterRoleTemplate type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedClusterRoleTemplateInformer(client versioned.Interface, resyncPeriod time.Duration, indexers ClusterRoleTemplateIndexers) ClusterRoleTemplateIndexInformer {
+	return NewTypedClusterRoleTemplateInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredClusterRoleTemplateInformer constructs a new informer for ClusterRoleTemplate type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredClusterRoleTemplateInformer]).
 func NewFilteredClusterRoleTemplateInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedClusterRoleTemplateInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredClusterRoleTemplateInformer constructs a new informer for ClusterRoleTemplate type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredClusterRoleTemplateInformer(client versioned.Interface, resyncPeriod time.Duration, indexers ClusterRoleTemplateIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) ClusterRoleTemplateIndexInformer {
+	return NewTypedClusterRoleTemplateInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewClusterRoleTemplateInformerWithOptions constructs a new informer for ClusterRoleTemplate type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedClusterRoleTemplateInformerWithOptions]).
+func NewClusterRoleTemplateInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedClusterRoleTemplateInformerWithOptions(client, options)
+}
+
+// NewTypedClusterRoleTemplateInformerWithOptions constructs a new informer for ClusterRoleTemplate type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedClusterRoleTemplateInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) ClusterRoleTemplateIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "clusterroletemplates"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.ClusterRoleTemplate](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().ClusterRoleTemplates().List(context.Background(), options)
+				return client.ManagementV1().ClusterRoleTemplates().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().ClusterRoleTemplates().Watch(context.Background(), options)
+				return client.ManagementV1().ClusterRoleTemplates().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().ClusterRoleTemplates().List(ctx, options)
+				return client.ManagementV1().ClusterRoleTemplates().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().ClusterRoleTemplates().Watch(ctx, options)
+				return client.ManagementV1().ClusterRoleTemplates().Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.ClusterRoleTemplate{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *clusterRoleTemplateInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredClusterRoleTemplateInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedClusterRoleTemplateInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *clusterRoleTemplateInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.ClusterRoleTemplate{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *clusterRoleTemplateInformer) TypedInformer() ClusterRoleTemplateIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.ClusterRoleTemplate](f.factory.InformerFor(&apismanagementv1.ClusterRoleTemplate{}, f.defaultInformer))
 }
 
 func (f *clusterRoleTemplateInformer) Lister() managementv1.ClusterRoleTemplateLister {
 	return managementv1.NewClusterRoleTemplateLister(f.Informer().GetIndexer())
+}
+
+// ToTypedClusterRoleTemplateInformer converts an untyped informer into a TypedClusterRoleTemplateInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *ClusterRoleTemplate. If that is not the case, calling type-safe methods of the returned
+// TypedClusterRoleTemplateInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedClusterRoleTemplateInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedClusterRoleTemplateInformer(informer ClusterRoleTemplateInformer) TypedClusterRoleTemplateInformer {
+	if informer, ok := informer.(TypedClusterRoleTemplateInformer); ok {
+		return informer
+	}
+	return &clusterRoleTemplateTypedInformerAdapter{informer}
+}
+
+type clusterRoleTemplateTypedInformerAdapter struct {
+	ClusterRoleTemplateInformer
+}
+
+func (a *clusterRoleTemplateTypedInformerAdapter) TypedInformer() ClusterRoleTemplateIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.ClusterRoleTemplate](a.Informer())
+}
+
+// ToClusterRoleTemplateIndexInformer converts an untyped informer into a ClusterRoleTemplateIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *ClusterRoleTemplate. If that is not the case, calling type-safe methods of the returned
+// ClusterRoleTemplateIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a ClusterRoleTemplateIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToClusterRoleTemplateIndexInformer(informer cache.SharedIndexInformer) ClusterRoleTemplateIndexInformer {
+	if informer, ok := informer.(ClusterRoleTemplateIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.ClusterRoleTemplate](informer)
 }

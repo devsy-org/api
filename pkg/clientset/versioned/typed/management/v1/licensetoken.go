@@ -26,6 +26,7 @@ type LicenseTokenInterface interface {
 	// Add a +genclient:noStatus comment above the type to avoid generating UpdateStatus().
 	UpdateStatus(ctx context.Context, licenseToken *managementv1.LicenseToken, opts metav1.UpdateOptions) (*managementv1.LicenseToken, error)
 	Delete(ctx context.Context, name string, opts metav1.DeleteOptions) error
+	DeleteWithResult(ctx context.Context, name string, opts metav1.DeleteOptions) (metav1.APIResult, error)
 	DeleteCollection(ctx context.Context, opts metav1.DeleteOptions, listOpts metav1.ListOptions) error
 	Get(ctx context.Context, name string, opts metav1.GetOptions) (*managementv1.LicenseToken, error)
 	List(ctx context.Context, opts metav1.ListOptions) (*managementv1.LicenseTokenList, error)

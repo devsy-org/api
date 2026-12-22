@@ -26,6 +26,7 @@ type VirtualClusterSchemaInterface interface {
 	// Add a +genclient:noStatus comment above the type to avoid generating UpdateStatus().
 	UpdateStatus(ctx context.Context, virtualClusterSchema *managementv1.VirtualClusterSchema, opts metav1.UpdateOptions) (*managementv1.VirtualClusterSchema, error)
 	Delete(ctx context.Context, name string, opts metav1.DeleteOptions) error
+	DeleteWithResult(ctx context.Context, name string, opts metav1.DeleteOptions) (metav1.APIResult, error)
 	DeleteCollection(ctx context.Context, opts metav1.DeleteOptions, listOpts metav1.ListOptions) error
 	Get(ctx context.Context, name string, opts metav1.GetOptions) (*managementv1.VirtualClusterSchema, error)
 	List(ctx context.Context, opts metav1.ListOptions) (*managementv1.VirtualClusterSchemaList, error)

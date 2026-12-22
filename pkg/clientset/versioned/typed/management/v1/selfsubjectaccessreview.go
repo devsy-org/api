@@ -26,6 +26,7 @@ type SelfSubjectAccessReviewInterface interface {
 	// Add a +genclient:noStatus comment above the type to avoid generating UpdateStatus().
 	UpdateStatus(ctx context.Context, selfSubjectAccessReview *managementv1.SelfSubjectAccessReview, opts metav1.UpdateOptions) (*managementv1.SelfSubjectAccessReview, error)
 	Delete(ctx context.Context, name string, opts metav1.DeleteOptions) error
+	DeleteWithResult(ctx context.Context, name string, opts metav1.DeleteOptions) (metav1.APIResult, error)
 	DeleteCollection(ctx context.Context, opts metav1.DeleteOptions, listOpts metav1.ListOptions) error
 	Get(ctx context.Context, name string, opts metav1.GetOptions) (*managementv1.SelfSubjectAccessReview, error)
 	List(ctx context.Context, opts metav1.ListOptions) (*managementv1.SelfSubjectAccessReviewList, error)

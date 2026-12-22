@@ -26,6 +26,7 @@ type HelmReleaseInterface interface {
 	// Add a +genclient:noStatus comment above the type to avoid generating UpdateStatus().
 	UpdateStatus(ctx context.Context, helmRelease *virtualclusterv1.HelmRelease, opts metav1.UpdateOptions) (*virtualclusterv1.HelmRelease, error)
 	Delete(ctx context.Context, name string, opts metav1.DeleteOptions) error
+	DeleteWithResult(ctx context.Context, name string, opts metav1.DeleteOptions) (metav1.APIResult, error)
 	DeleteCollection(ctx context.Context, opts metav1.DeleteOptions, listOpts metav1.ListOptions) error
 	Get(ctx context.Context, name string, opts metav1.GetOptions) (*virtualclusterv1.HelmRelease, error)
 	List(ctx context.Context, opts metav1.ListOptions) (*virtualclusterv1.HelmReleaseList, error)

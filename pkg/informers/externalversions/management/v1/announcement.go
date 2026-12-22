@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // AnnouncementInformer provides access to a shared informer and lister for
-// Announcements.
+// Announcements. Prefer using the type-safe variant (see [TypedAnnouncementInformer]).
 type AnnouncementInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.AnnouncementLister
 }
+
+// TypedAnnouncementInformer provides access to a shared informer and lister for
+// Announcements, including the type-safe TypedInformer variant.
+// It is a superset of AnnouncementInformer.
+type TypedAnnouncementInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() AnnouncementIndexInformer
+	Lister() managementv1.AnnouncementLister
+}
+
+// AnnouncementIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type AnnouncementIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.Announcement]
+
+// AnnouncementHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for Announcement.
+type AnnouncementHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.Announcement]
+
+// AnnouncementDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for Announcement.
+type AnnouncementDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.Announcement]
+
+// AnnouncementFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for Announcement.
+type AnnouncementFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.Announcement]
+
+// AnnouncementIndexers is a specialization of [cache.TypedIndexers] for Announcement.
+type AnnouncementIndexers = cache.TypedIndexers[*apismanagementv1.Announcement]
+
+// DeletedAnnouncement is a specialization of [cache.DeletedObject] for Announcement.
+type DeletedAnnouncement = cache.DeletedObject[*apismanagementv1.Announcement]
 
 type announcementInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type announcementInformer struct {
 // NewAnnouncementInformer constructs a new informer for Announcement type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedAnnouncementInformer]).
 func NewAnnouncementInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredAnnouncementInformer(client, resyncPeriod, indexers, nil)
+	return NewAnnouncementInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedAnnouncementInformer constructs a new informer for Announcement type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedAnnouncementInformer(client versioned.Interface, resyncPeriod time.Duration, indexers AnnouncementIndexers) AnnouncementIndexInformer {
+	return NewTypedAnnouncementInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredAnnouncementInformer constructs a new informer for Announcement type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredAnnouncementInformer]).
 func NewFilteredAnnouncementInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedAnnouncementInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredAnnouncementInformer constructs a new informer for Announcement type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredAnnouncementInformer(client versioned.Interface, resyncPeriod time.Duration, indexers AnnouncementIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) AnnouncementIndexInformer {
+	return NewTypedAnnouncementInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewAnnouncementInformerWithOptions constructs a new informer for Announcement type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedAnnouncementInformerWithOptions]).
+func NewAnnouncementInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedAnnouncementInformerWithOptions(client, options)
+}
+
+// NewTypedAnnouncementInformerWithOptions constructs a new informer for Announcement type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedAnnouncementInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) AnnouncementIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "announcements"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.Announcement](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().Announcements().List(context.Background(), options)
+				return client.ManagementV1().Announcements().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().Announcements().Watch(context.Background(), options)
+				return client.ManagementV1().Announcements().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().Announcements().List(ctx, options)
+				return client.ManagementV1().Announcements().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().Announcements().Watch(ctx, options)
+				return client.ManagementV1().Announcements().Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.Announcement{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *announcementInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredAnnouncementInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedAnnouncementInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *announcementInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.Announcement{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *announcementInformer) TypedInformer() AnnouncementIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.Announcement](f.factory.InformerFor(&apismanagementv1.Announcement{}, f.defaultInformer))
 }
 
 func (f *announcementInformer) Lister() managementv1.AnnouncementLister {
 	return managementv1.NewAnnouncementLister(f.Informer().GetIndexer())
+}
+
+// ToTypedAnnouncementInformer converts an untyped informer into a TypedAnnouncementInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *Announcement. If that is not the case, calling type-safe methods of the returned
+// TypedAnnouncementInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedAnnouncementInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedAnnouncementInformer(informer AnnouncementInformer) TypedAnnouncementInformer {
+	if informer, ok := informer.(TypedAnnouncementInformer); ok {
+		return informer
+	}
+	return &announcementTypedInformerAdapter{informer}
+}
+
+type announcementTypedInformerAdapter struct {
+	AnnouncementInformer
+}
+
+func (a *announcementTypedInformerAdapter) TypedInformer() AnnouncementIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.Announcement](a.Informer())
+}
+
+// ToAnnouncementIndexInformer converts an untyped informer into a AnnouncementIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *Announcement. If that is not the case, calling type-safe methods of the returned
+// AnnouncementIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a AnnouncementIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToAnnouncementIndexInformer(informer cache.SharedIndexInformer) AnnouncementIndexInformer {
+	if informer, ok := informer.(AnnouncementIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.Announcement](informer)
 }

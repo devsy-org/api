@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // TeamInformer provides access to a shared informer and lister for
-// Teams.
+// Teams. Prefer using the type-safe variant (see [TypedTeamInformer]).
 type TeamInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.TeamLister
 }
+
+// TypedTeamInformer provides access to a shared informer and lister for
+// Teams, including the type-safe TypedInformer variant.
+// It is a superset of TeamInformer.
+type TypedTeamInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() TeamIndexInformer
+	Lister() managementv1.TeamLister
+}
+
+// TeamIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type TeamIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.Team]
+
+// TeamHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for Team.
+type TeamHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.Team]
+
+// TeamDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for Team.
+type TeamDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.Team]
+
+// TeamFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for Team.
+type TeamFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.Team]
+
+// TeamIndexers is a specialization of [cache.TypedIndexers] for Team.
+type TeamIndexers = cache.TypedIndexers[*apismanagementv1.Team]
+
+// DeletedTeam is a specialization of [cache.DeletedObject] for Team.
+type DeletedTeam = cache.DeletedObject[*apismanagementv1.Team]
 
 type teamInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type teamInformer struct {
 // NewTeamInformer constructs a new informer for Team type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedTeamInformer]).
 func NewTeamInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredTeamInformer(client, resyncPeriod, indexers, nil)
+	return NewTeamInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedTeamInformer constructs a new informer for Team type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedTeamInformer(client versioned.Interface, resyncPeriod time.Duration, indexers TeamIndexers) TeamIndexInformer {
+	return NewTypedTeamInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredTeamInformer constructs a new informer for Team type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredTeamInformer]).
 func NewFilteredTeamInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedTeamInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredTeamInformer constructs a new informer for Team type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredTeamInformer(client versioned.Interface, resyncPeriod time.Duration, indexers TeamIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) TeamIndexInformer {
+	return NewTypedTeamInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewTeamInformerWithOptions constructs a new informer for Team type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedTeamInformerWithOptions]).
+func NewTeamInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedTeamInformerWithOptions(client, options)
+}
+
+// NewTypedTeamInformerWithOptions constructs a new informer for Team type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedTeamInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) TeamIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "teams"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.Team](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().Teams().List(context.Background(), options)
+				return client.ManagementV1().Teams().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().Teams().Watch(context.Background(), options)
+				return client.ManagementV1().Teams().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().Teams().List(ctx, options)
+				return client.ManagementV1().Teams().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().Teams().Watch(ctx, options)
+				return client.ManagementV1().Teams().Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.Team{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *teamInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredTeamInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedTeamInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *teamInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.Team{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *teamInformer) TypedInformer() TeamIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.Team](f.factory.InformerFor(&apismanagementv1.Team{}, f.defaultInformer))
 }
 
 func (f *teamInformer) Lister() managementv1.TeamLister {
 	return managementv1.NewTeamLister(f.Informer().GetIndexer())
+}
+
+// ToTypedTeamInformer converts an untyped informer into a TypedTeamInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *Team. If that is not the case, calling type-safe methods of the returned
+// TypedTeamInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedTeamInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedTeamInformer(informer TeamInformer) TypedTeamInformer {
+	if informer, ok := informer.(TypedTeamInformer); ok {
+		return informer
+	}
+	return &teamTypedInformerAdapter{informer}
+}
+
+type teamTypedInformerAdapter struct {
+	TeamInformer
+}
+
+func (a *teamTypedInformerAdapter) TypedInformer() TeamIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.Team](a.Informer())
+}
+
+// ToTeamIndexInformer converts an untyped informer into a TeamIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *Team. If that is not the case, calling type-safe methods of the returned
+// TeamIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a TeamIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTeamIndexInformer(informer cache.SharedIndexInformer) TeamIndexInformer {
+	if informer, ok := informer.(TeamIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.Team](informer)
 }

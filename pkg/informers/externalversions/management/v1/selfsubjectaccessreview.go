@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // SelfSubjectAccessReviewInformer provides access to a shared informer and lister for
-// SelfSubjectAccessReviews.
+// SelfSubjectAccessReviews. Prefer using the type-safe variant (see [TypedSelfSubjectAccessReviewInformer]).
 type SelfSubjectAccessReviewInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.SelfSubjectAccessReviewLister
 }
+
+// TypedSelfSubjectAccessReviewInformer provides access to a shared informer and lister for
+// SelfSubjectAccessReviews, including the type-safe TypedInformer variant.
+// It is a superset of SelfSubjectAccessReviewInformer.
+type TypedSelfSubjectAccessReviewInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() SelfSubjectAccessReviewIndexInformer
+	Lister() managementv1.SelfSubjectAccessReviewLister
+}
+
+// SelfSubjectAccessReviewIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type SelfSubjectAccessReviewIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.SelfSubjectAccessReview]
+
+// SelfSubjectAccessReviewHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for SelfSubjectAccessReview.
+type SelfSubjectAccessReviewHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.SelfSubjectAccessReview]
+
+// SelfSubjectAccessReviewDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for SelfSubjectAccessReview.
+type SelfSubjectAccessReviewDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.SelfSubjectAccessReview]
+
+// SelfSubjectAccessReviewFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for SelfSubjectAccessReview.
+type SelfSubjectAccessReviewFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.SelfSubjectAccessReview]
+
+// SelfSubjectAccessReviewIndexers is a specialization of [cache.TypedIndexers] for SelfSubjectAccessReview.
+type SelfSubjectAccessReviewIndexers = cache.TypedIndexers[*apismanagementv1.SelfSubjectAccessReview]
+
+// DeletedSelfSubjectAccessReview is a specialization of [cache.DeletedObject] for SelfSubjectAccessReview.
+type DeletedSelfSubjectAccessReview = cache.DeletedObject[*apismanagementv1.SelfSubjectAccessReview]
 
 type selfSubjectAccessReviewInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type selfSubjectAccessReviewInformer struct {
 // NewSelfSubjectAccessReviewInformer constructs a new informer for SelfSubjectAccessReview type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedSelfSubjectAccessReviewInformer]).
 func NewSelfSubjectAccessReviewInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredSelfSubjectAccessReviewInformer(client, resyncPeriod, indexers, nil)
+	return NewSelfSubjectAccessReviewInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedSelfSubjectAccessReviewInformer constructs a new informer for SelfSubjectAccessReview type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedSelfSubjectAccessReviewInformer(client versioned.Interface, resyncPeriod time.Duration, indexers SelfSubjectAccessReviewIndexers) SelfSubjectAccessReviewIndexInformer {
+	return NewTypedSelfSubjectAccessReviewInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredSelfSubjectAccessReviewInformer constructs a new informer for SelfSubjectAccessReview type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredSelfSubjectAccessReviewInformer]).
 func NewFilteredSelfSubjectAccessReviewInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedSelfSubjectAccessReviewInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredSelfSubjectAccessReviewInformer constructs a new informer for SelfSubjectAccessReview type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredSelfSubjectAccessReviewInformer(client versioned.Interface, resyncPeriod time.Duration, indexers SelfSubjectAccessReviewIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) SelfSubjectAccessReviewIndexInformer {
+	return NewTypedSelfSubjectAccessReviewInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewSelfSubjectAccessReviewInformerWithOptions constructs a new informer for SelfSubjectAccessReview type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedSelfSubjectAccessReviewInformerWithOptions]).
+func NewSelfSubjectAccessReviewInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedSelfSubjectAccessReviewInformerWithOptions(client, options)
+}
+
+// NewTypedSelfSubjectAccessReviewInformerWithOptions constructs a new informer for SelfSubjectAccessReview type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedSelfSubjectAccessReviewInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) SelfSubjectAccessReviewIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "selfsubjectaccessreviews"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.SelfSubjectAccessReview](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().SelfSubjectAccessReviews().List(context.Background(), options)
+				return client.ManagementV1().SelfSubjectAccessReviews().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().SelfSubjectAccessReviews().Watch(context.Background(), options)
+				return client.ManagementV1().SelfSubjectAccessReviews().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().SelfSubjectAccessReviews().List(ctx, options)
+				return client.ManagementV1().SelfSubjectAccessReviews().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().SelfSubjectAccessReviews().Watch(ctx, options)
+				return client.ManagementV1().SelfSubjectAccessReviews().Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.SelfSubjectAccessReview{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *selfSubjectAccessReviewInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredSelfSubjectAccessReviewInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedSelfSubjectAccessReviewInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *selfSubjectAccessReviewInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.SelfSubjectAccessReview{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *selfSubjectAccessReviewInformer) TypedInformer() SelfSubjectAccessReviewIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.SelfSubjectAccessReview](f.factory.InformerFor(&apismanagementv1.SelfSubjectAccessReview{}, f.defaultInformer))
 }
 
 func (f *selfSubjectAccessReviewInformer) Lister() managementv1.SelfSubjectAccessReviewLister {
 	return managementv1.NewSelfSubjectAccessReviewLister(f.Informer().GetIndexer())
+}
+
+// ToTypedSelfSubjectAccessReviewInformer converts an untyped informer into a TypedSelfSubjectAccessReviewInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *SelfSubjectAccessReview. If that is not the case, calling type-safe methods of the returned
+// TypedSelfSubjectAccessReviewInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedSelfSubjectAccessReviewInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedSelfSubjectAccessReviewInformer(informer SelfSubjectAccessReviewInformer) TypedSelfSubjectAccessReviewInformer {
+	if informer, ok := informer.(TypedSelfSubjectAccessReviewInformer); ok {
+		return informer
+	}
+	return &selfSubjectAccessReviewTypedInformerAdapter{informer}
+}
+
+type selfSubjectAccessReviewTypedInformerAdapter struct {
+	SelfSubjectAccessReviewInformer
+}
+
+func (a *selfSubjectAccessReviewTypedInformerAdapter) TypedInformer() SelfSubjectAccessReviewIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.SelfSubjectAccessReview](a.Informer())
+}
+
+// ToSelfSubjectAccessReviewIndexInformer converts an untyped informer into a SelfSubjectAccessReviewIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *SelfSubjectAccessReview. If that is not the case, calling type-safe methods of the returned
+// SelfSubjectAccessReviewIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a SelfSubjectAccessReviewIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToSelfSubjectAccessReviewIndexInformer(informer cache.SharedIndexInformer) SelfSubjectAccessReviewIndexInformer {
+	if informer, ok := informer.(SelfSubjectAccessReviewIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.SelfSubjectAccessReview](informer)
 }

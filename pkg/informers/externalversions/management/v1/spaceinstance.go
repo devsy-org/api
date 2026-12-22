@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // SpaceInstanceInformer provides access to a shared informer and lister for
-// SpaceInstances.
+// SpaceInstances. Prefer using the type-safe variant (see [TypedSpaceInstanceInformer]).
 type SpaceInstanceInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.SpaceInstanceLister
 }
+
+// TypedSpaceInstanceInformer provides access to a shared informer and lister for
+// SpaceInstances, including the type-safe TypedInformer variant.
+// It is a superset of SpaceInstanceInformer.
+type TypedSpaceInstanceInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() SpaceInstanceIndexInformer
+	Lister() managementv1.SpaceInstanceLister
+}
+
+// SpaceInstanceIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type SpaceInstanceIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.SpaceInstance]
+
+// SpaceInstanceHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for SpaceInstance.
+type SpaceInstanceHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.SpaceInstance]
+
+// SpaceInstanceDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for SpaceInstance.
+type SpaceInstanceDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.SpaceInstance]
+
+// SpaceInstanceFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for SpaceInstance.
+type SpaceInstanceFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.SpaceInstance]
+
+// SpaceInstanceIndexers is a specialization of [cache.TypedIndexers] for SpaceInstance.
+type SpaceInstanceIndexers = cache.TypedIndexers[*apismanagementv1.SpaceInstance]
+
+// DeletedSpaceInstance is a specialization of [cache.DeletedObject] for SpaceInstance.
+type DeletedSpaceInstance = cache.DeletedObject[*apismanagementv1.SpaceInstance]
 
 type spaceInstanceInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -32,55 +61,132 @@ type spaceInstanceInformer struct {
 // NewSpaceInstanceInformer constructs a new informer for SpaceInstance type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedSpaceInstanceInformer]).
 func NewSpaceInstanceInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredSpaceInstanceInformer(client, namespace, resyncPeriod, indexers, nil)
+	return NewSpaceInstanceInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedSpaceInstanceInformer constructs a new informer for SpaceInstance type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedSpaceInstanceInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers SpaceInstanceIndexers) SpaceInstanceIndexInformer {
+	return NewTypedSpaceInstanceInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredSpaceInstanceInformer constructs a new informer for SpaceInstance type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredSpaceInstanceInformer]).
 func NewFilteredSpaceInstanceInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedSpaceInstanceInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredSpaceInstanceInformer constructs a new informer for SpaceInstance type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredSpaceInstanceInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers SpaceInstanceIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) SpaceInstanceIndexInformer {
+	return NewTypedSpaceInstanceInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewSpaceInstanceInformerWithOptions constructs a new informer for SpaceInstance type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedSpaceInstanceInformerWithOptions]).
+func NewSpaceInstanceInformerWithOptions(client versioned.Interface, namespace string, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedSpaceInstanceInformerWithOptions(client, namespace, options)
+}
+
+// NewTypedSpaceInstanceInformerWithOptions constructs a new informer for SpaceInstance type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedSpaceInstanceInformerWithOptions(client versioned.Interface, namespace string, options internalinterfaces.InformerOptions) SpaceInstanceIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "spaceinstances"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.SpaceInstance](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().SpaceInstances(namespace).List(context.Background(), options)
+				return client.ManagementV1().SpaceInstances(namespace).List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().SpaceInstances(namespace).Watch(context.Background(), options)
+				return client.ManagementV1().SpaceInstances(namespace).Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().SpaceInstances(namespace).List(ctx, options)
+				return client.ManagementV1().SpaceInstances(namespace).List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().SpaceInstances(namespace).Watch(ctx, options)
+				return client.ManagementV1().SpaceInstances(namespace).Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.SpaceInstance{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *spaceInstanceInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredSpaceInstanceInformer(client, f.namespace, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedSpaceInstanceInformerWithOptions(client, f.namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *spaceInstanceInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.SpaceInstance{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *spaceInstanceInformer) TypedInformer() SpaceInstanceIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.SpaceInstance](f.factory.InformerFor(&apismanagementv1.SpaceInstance{}, f.defaultInformer))
 }
 
 func (f *spaceInstanceInformer) Lister() managementv1.SpaceInstanceLister {
 	return managementv1.NewSpaceInstanceLister(f.Informer().GetIndexer())
+}
+
+// ToTypedSpaceInstanceInformer converts an untyped informer into a TypedSpaceInstanceInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *SpaceInstance. If that is not the case, calling type-safe methods of the returned
+// TypedSpaceInstanceInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedSpaceInstanceInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedSpaceInstanceInformer(informer SpaceInstanceInformer) TypedSpaceInstanceInformer {
+	if informer, ok := informer.(TypedSpaceInstanceInformer); ok {
+		return informer
+	}
+	return &spaceInstanceTypedInformerAdapter{informer}
+}
+
+type spaceInstanceTypedInformerAdapter struct {
+	SpaceInstanceInformer
+}
+
+func (a *spaceInstanceTypedInformerAdapter) TypedInformer() SpaceInstanceIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.SpaceInstance](a.Informer())
+}
+
+// ToSpaceInstanceIndexInformer converts an untyped informer into a SpaceInstanceIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *SpaceInstance. If that is not the case, calling type-safe methods of the returned
+// SpaceInstanceIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a SpaceInstanceIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToSpaceInstanceIndexInformer(informer cache.SharedIndexInformer) SpaceInstanceIndexInformer {
+	if informer, ok := informer.(SpaceInstanceIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.SpaceInstance](informer)
 }

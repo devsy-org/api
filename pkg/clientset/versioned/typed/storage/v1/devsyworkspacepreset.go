@@ -24,6 +24,7 @@ type DevsyWorkspacePresetInterface interface {
 	Create(ctx context.Context, devsyWorkspacePreset *storagev1.DevsyWorkspacePreset, opts metav1.CreateOptions) (*storagev1.DevsyWorkspacePreset, error)
 	Update(ctx context.Context, devsyWorkspacePreset *storagev1.DevsyWorkspacePreset, opts metav1.UpdateOptions) (*storagev1.DevsyWorkspacePreset, error)
 	Delete(ctx context.Context, name string, opts metav1.DeleteOptions) error
+	DeleteWithResult(ctx context.Context, name string, opts metav1.DeleteOptions) (metav1.APIResult, error)
 	DeleteCollection(ctx context.Context, opts metav1.DeleteOptions, listOpts metav1.ListOptions) error
 	Get(ctx context.Context, name string, opts metav1.GetOptions) (*storagev1.DevsyWorkspacePreset, error)
 	List(ctx context.Context, opts metav1.ListOptions) (*storagev1.DevsyWorkspacePresetList, error)

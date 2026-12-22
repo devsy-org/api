@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // UsageDownloadInformer provides access to a shared informer and lister for
-// UsageDownloads.
+// UsageDownloads. Prefer using the type-safe variant (see [TypedUsageDownloadInformer]).
 type UsageDownloadInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.UsageDownloadLister
 }
+
+// TypedUsageDownloadInformer provides access to a shared informer and lister for
+// UsageDownloads, including the type-safe TypedInformer variant.
+// It is a superset of UsageDownloadInformer.
+type TypedUsageDownloadInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() UsageDownloadIndexInformer
+	Lister() managementv1.UsageDownloadLister
+}
+
+// UsageDownloadIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type UsageDownloadIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.UsageDownload]
+
+// UsageDownloadHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for UsageDownload.
+type UsageDownloadHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.UsageDownload]
+
+// UsageDownloadDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for UsageDownload.
+type UsageDownloadDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.UsageDownload]
+
+// UsageDownloadFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for UsageDownload.
+type UsageDownloadFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.UsageDownload]
+
+// UsageDownloadIndexers is a specialization of [cache.TypedIndexers] for UsageDownload.
+type UsageDownloadIndexers = cache.TypedIndexers[*apismanagementv1.UsageDownload]
+
+// DeletedUsageDownload is a specialization of [cache.DeletedObject] for UsageDownload.
+type DeletedUsageDownload = cache.DeletedObject[*apismanagementv1.UsageDownload]
 
 type usageDownloadInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type usageDownloadInformer struct {
 // NewUsageDownloadInformer constructs a new informer for UsageDownload type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedUsageDownloadInformer]).
 func NewUsageDownloadInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredUsageDownloadInformer(client, resyncPeriod, indexers, nil)
+	return NewUsageDownloadInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedUsageDownloadInformer constructs a new informer for UsageDownload type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedUsageDownloadInformer(client versioned.Interface, resyncPeriod time.Duration, indexers UsageDownloadIndexers) UsageDownloadIndexInformer {
+	return NewTypedUsageDownloadInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredUsageDownloadInformer constructs a new informer for UsageDownload type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredUsageDownloadInformer]).
 func NewFilteredUsageDownloadInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedUsageDownloadInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredUsageDownloadInformer constructs a new informer for UsageDownload type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredUsageDownloadInformer(client versioned.Interface, resyncPeriod time.Duration, indexers UsageDownloadIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) UsageDownloadIndexInformer {
+	return NewTypedUsageDownloadInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewUsageDownloadInformerWithOptions constructs a new informer for UsageDownload type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedUsageDownloadInformerWithOptions]).
+func NewUsageDownloadInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedUsageDownloadInformerWithOptions(client, options)
+}
+
+// NewTypedUsageDownloadInformerWithOptions constructs a new informer for UsageDownload type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedUsageDownloadInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) UsageDownloadIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "usagedownloads"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.UsageDownload](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().UsageDownloads().List(context.Background(), options)
+				return client.ManagementV1().UsageDownloads().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().UsageDownloads().Watch(context.Background(), options)
+				return client.ManagementV1().UsageDownloads().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().UsageDownloads().List(ctx, options)
+				return client.ManagementV1().UsageDownloads().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().UsageDownloads().Watch(ctx, options)
+				return client.ManagementV1().UsageDownloads().Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.UsageDownload{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *usageDownloadInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredUsageDownloadInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedUsageDownloadInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *usageDownloadInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.UsageDownload{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *usageDownloadInformer) TypedInformer() UsageDownloadIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.UsageDownload](f.factory.InformerFor(&apismanagementv1.UsageDownload{}, f.defaultInformer))
 }
 
 func (f *usageDownloadInformer) Lister() managementv1.UsageDownloadLister {
 	return managementv1.NewUsageDownloadLister(f.Informer().GetIndexer())
+}
+
+// ToTypedUsageDownloadInformer converts an untyped informer into a TypedUsageDownloadInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *UsageDownload. If that is not the case, calling type-safe methods of the returned
+// TypedUsageDownloadInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedUsageDownloadInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedUsageDownloadInformer(informer UsageDownloadInformer) TypedUsageDownloadInformer {
+	if informer, ok := informer.(TypedUsageDownloadInformer); ok {
+		return informer
+	}
+	return &usageDownloadTypedInformerAdapter{informer}
+}
+
+type usageDownloadTypedInformerAdapter struct {
+	UsageDownloadInformer
+}
+
+func (a *usageDownloadTypedInformerAdapter) TypedInformer() UsageDownloadIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.UsageDownload](a.Informer())
+}
+
+// ToUsageDownloadIndexInformer converts an untyped informer into a UsageDownloadIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *UsageDownload. If that is not the case, calling type-safe methods of the returned
+// UsageDownloadIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a UsageDownloadIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToUsageDownloadIndexInformer(informer cache.SharedIndexInformer) UsageDownloadIndexInformer {
+	if informer, ok := informer.(UsageDownloadIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.UsageDownload](informer)
 }

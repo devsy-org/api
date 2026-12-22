@@ -12,16 +12,45 @@ import (
 	storagev1 "github.com/devsy-org/api/pkg/listers/storage/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // ClusterAccessInformer provides access to a shared informer and lister for
-// ClusterAccesses.
+// ClusterAccesses. Prefer using the type-safe variant (see [TypedClusterAccessInformer]).
 type ClusterAccessInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() storagev1.ClusterAccessLister
 }
+
+// TypedClusterAccessInformer provides access to a shared informer and lister for
+// ClusterAccesses, including the type-safe TypedInformer variant.
+// It is a superset of ClusterAccessInformer.
+type TypedClusterAccessInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() ClusterAccessIndexInformer
+	Lister() storagev1.ClusterAccessLister
+}
+
+// ClusterAccessIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type ClusterAccessIndexInformer cache.TypedSharedIndexInformer[*apisstoragev1.ClusterAccess]
+
+// ClusterAccessHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for ClusterAccess.
+type ClusterAccessHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apisstoragev1.ClusterAccess]
+
+// ClusterAccessDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for ClusterAccess.
+type ClusterAccessDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apisstoragev1.ClusterAccess]
+
+// ClusterAccessFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for ClusterAccess.
+type ClusterAccessFilteringHandler = cache.TypedFilteringResourceEventHandler[*apisstoragev1.ClusterAccess]
+
+// ClusterAccessIndexers is a specialization of [cache.TypedIndexers] for ClusterAccess.
+type ClusterAccessIndexers = cache.TypedIndexers[*apisstoragev1.ClusterAccess]
+
+// DeletedClusterAccess is a specialization of [cache.DeletedObject] for ClusterAccess.
+type DeletedClusterAccess = cache.DeletedObject[*apisstoragev1.ClusterAccess]
 
 type clusterAccessInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type clusterAccessInformer struct {
 // NewClusterAccessInformer constructs a new informer for ClusterAccess type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedClusterAccessInformer]).
 func NewClusterAccessInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredClusterAccessInformer(client, resyncPeriod, indexers, nil)
+	return NewClusterAccessInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedClusterAccessInformer constructs a new informer for ClusterAccess type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedClusterAccessInformer(client versioned.Interface, resyncPeriod time.Duration, indexers ClusterAccessIndexers) ClusterAccessIndexInformer {
+	return NewTypedClusterAccessInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredClusterAccessInformer constructs a new informer for ClusterAccess type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredClusterAccessInformer]).
 func NewFilteredClusterAccessInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedClusterAccessInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredClusterAccessInformer constructs a new informer for ClusterAccess type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredClusterAccessInformer(client versioned.Interface, resyncPeriod time.Duration, indexers ClusterAccessIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) ClusterAccessIndexInformer {
+	return NewTypedClusterAccessInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewClusterAccessInformerWithOptions constructs a new informer for ClusterAccess type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedClusterAccessInformerWithOptions]).
+func NewClusterAccessInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedClusterAccessInformerWithOptions(client, options)
+}
+
+// NewTypedClusterAccessInformerWithOptions constructs a new informer for ClusterAccess type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedClusterAccessInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) ClusterAccessIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "storage.devsy.sh", Version: "v1", Resource: "clusteraccesses"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apisstoragev1.ClusterAccess](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.StorageV1().ClusterAccesses().List(context.Background(), options)
+				return client.StorageV1().ClusterAccesses().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.StorageV1().ClusterAccesses().Watch(context.Background(), options)
+				return client.StorageV1().ClusterAccesses().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.StorageV1().ClusterAccesses().List(ctx, options)
+				return client.StorageV1().ClusterAccesses().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.StorageV1().ClusterAccesses().Watch(ctx, options)
+				return client.StorageV1().ClusterAccesses().Watch(ctx, opts)
 			},
 		}, client),
 		&apisstoragev1.ClusterAccess{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *clusterAccessInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredClusterAccessInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedClusterAccessInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *clusterAccessInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apisstoragev1.ClusterAccess{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *clusterAccessInformer) TypedInformer() ClusterAccessIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apisstoragev1.ClusterAccess](f.factory.InformerFor(&apisstoragev1.ClusterAccess{}, f.defaultInformer))
 }
 
 func (f *clusterAccessInformer) Lister() storagev1.ClusterAccessLister {
 	return storagev1.NewClusterAccessLister(f.Informer().GetIndexer())
+}
+
+// ToTypedClusterAccessInformer converts an untyped informer into a TypedClusterAccessInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *ClusterAccess. If that is not the case, calling type-safe methods of the returned
+// TypedClusterAccessInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedClusterAccessInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedClusterAccessInformer(informer ClusterAccessInformer) TypedClusterAccessInformer {
+	if informer, ok := informer.(TypedClusterAccessInformer); ok {
+		return informer
+	}
+	return &clusterAccessTypedInformerAdapter{informer}
+}
+
+type clusterAccessTypedInformerAdapter struct {
+	ClusterAccessInformer
+}
+
+func (a *clusterAccessTypedInformerAdapter) TypedInformer() ClusterAccessIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apisstoragev1.ClusterAccess](a.Informer())
+}
+
+// ToClusterAccessIndexInformer converts an untyped informer into a ClusterAccessIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *ClusterAccess. If that is not the case, calling type-safe methods of the returned
+// ClusterAccessIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a ClusterAccessIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToClusterAccessIndexInformer(informer cache.SharedIndexInformer) ClusterAccessIndexInformer {
+	if informer, ok := informer.(ClusterAccessIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apisstoragev1.ClusterAccess](informer)
 }

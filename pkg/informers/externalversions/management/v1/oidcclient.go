@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // OIDCClientInformer provides access to a shared informer and lister for
-// OIDCClients.
+// OIDCClients. Prefer using the type-safe variant (see [TypedOIDCClientInformer]).
 type OIDCClientInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.OIDCClientLister
 }
+
+// TypedOIDCClientInformer provides access to a shared informer and lister for
+// OIDCClients, including the type-safe TypedInformer variant.
+// It is a superset of OIDCClientInformer.
+type TypedOIDCClientInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() OIDCClientIndexInformer
+	Lister() managementv1.OIDCClientLister
+}
+
+// OIDCClientIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type OIDCClientIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.OIDCClient]
+
+// OIDCClientHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for OIDCClient.
+type OIDCClientHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.OIDCClient]
+
+// OIDCClientDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for OIDCClient.
+type OIDCClientDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.OIDCClient]
+
+// OIDCClientFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for OIDCClient.
+type OIDCClientFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.OIDCClient]
+
+// OIDCClientIndexers is a specialization of [cache.TypedIndexers] for OIDCClient.
+type OIDCClientIndexers = cache.TypedIndexers[*apismanagementv1.OIDCClient]
+
+// DeletedOIDCClient is a specialization of [cache.DeletedObject] for OIDCClient.
+type DeletedOIDCClient = cache.DeletedObject[*apismanagementv1.OIDCClient]
 
 type oIDCClientInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type oIDCClientInformer struct {
 // NewOIDCClientInformer constructs a new informer for OIDCClient type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedOIDCClientInformer]).
 func NewOIDCClientInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredOIDCClientInformer(client, resyncPeriod, indexers, nil)
+	return NewOIDCClientInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedOIDCClientInformer constructs a new informer for OIDCClient type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedOIDCClientInformer(client versioned.Interface, resyncPeriod time.Duration, indexers OIDCClientIndexers) OIDCClientIndexInformer {
+	return NewTypedOIDCClientInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredOIDCClientInformer constructs a new informer for OIDCClient type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredOIDCClientInformer]).
 func NewFilteredOIDCClientInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedOIDCClientInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredOIDCClientInformer constructs a new informer for OIDCClient type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredOIDCClientInformer(client versioned.Interface, resyncPeriod time.Duration, indexers OIDCClientIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) OIDCClientIndexInformer {
+	return NewTypedOIDCClientInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewOIDCClientInformerWithOptions constructs a new informer for OIDCClient type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedOIDCClientInformerWithOptions]).
+func NewOIDCClientInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedOIDCClientInformerWithOptions(client, options)
+}
+
+// NewTypedOIDCClientInformerWithOptions constructs a new informer for OIDCClient type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedOIDCClientInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) OIDCClientIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "oidcclients"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.OIDCClient](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().OIDCClients().List(context.Background(), options)
+				return client.ManagementV1().OIDCClients().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().OIDCClients().Watch(context.Background(), options)
+				return client.ManagementV1().OIDCClients().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().OIDCClients().List(ctx, options)
+				return client.ManagementV1().OIDCClients().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().OIDCClients().Watch(ctx, options)
+				return client.ManagementV1().OIDCClients().Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.OIDCClient{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *oIDCClientInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredOIDCClientInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedOIDCClientInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *oIDCClientInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.OIDCClient{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *oIDCClientInformer) TypedInformer() OIDCClientIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.OIDCClient](f.factory.InformerFor(&apismanagementv1.OIDCClient{}, f.defaultInformer))
 }
 
 func (f *oIDCClientInformer) Lister() managementv1.OIDCClientLister {
 	return managementv1.NewOIDCClientLister(f.Informer().GetIndexer())
+}
+
+// ToTypedOIDCClientInformer converts an untyped informer into a TypedOIDCClientInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *OIDCClient. If that is not the case, calling type-safe methods of the returned
+// TypedOIDCClientInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedOIDCClientInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedOIDCClientInformer(informer OIDCClientInformer) TypedOIDCClientInformer {
+	if informer, ok := informer.(TypedOIDCClientInformer); ok {
+		return informer
+	}
+	return &oIDCClientTypedInformerAdapter{informer}
+}
+
+type oIDCClientTypedInformerAdapter struct {
+	OIDCClientInformer
+}
+
+func (a *oIDCClientTypedInformerAdapter) TypedInformer() OIDCClientIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.OIDCClient](a.Informer())
+}
+
+// ToOIDCClientIndexInformer converts an untyped informer into a OIDCClientIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *OIDCClient. If that is not the case, calling type-safe methods of the returned
+// OIDCClientIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a OIDCClientIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToOIDCClientIndexInformer(informer cache.SharedIndexInformer) OIDCClientIndexInformer {
+	if informer, ok := informer.(OIDCClientIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.OIDCClient](informer)
 }

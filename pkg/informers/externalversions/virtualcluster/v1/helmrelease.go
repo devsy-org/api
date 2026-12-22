@@ -12,16 +12,45 @@ import (
 	virtualclusterv1 "github.com/devsy-org/api/pkg/listers/virtualcluster/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // HelmReleaseInformer provides access to a shared informer and lister for
-// HelmReleases.
+// HelmReleases. Prefer using the type-safe variant (see [TypedHelmReleaseInformer]).
 type HelmReleaseInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() virtualclusterv1.HelmReleaseLister
 }
+
+// TypedHelmReleaseInformer provides access to a shared informer and lister for
+// HelmReleases, including the type-safe TypedInformer variant.
+// It is a superset of HelmReleaseInformer.
+type TypedHelmReleaseInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() HelmReleaseIndexInformer
+	Lister() virtualclusterv1.HelmReleaseLister
+}
+
+// HelmReleaseIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type HelmReleaseIndexInformer cache.TypedSharedIndexInformer[*apisvirtualclusterv1.HelmRelease]
+
+// HelmReleaseHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for HelmRelease.
+type HelmReleaseHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apisvirtualclusterv1.HelmRelease]
+
+// HelmReleaseDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for HelmRelease.
+type HelmReleaseDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apisvirtualclusterv1.HelmRelease]
+
+// HelmReleaseFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for HelmRelease.
+type HelmReleaseFilteringHandler = cache.TypedFilteringResourceEventHandler[*apisvirtualclusterv1.HelmRelease]
+
+// HelmReleaseIndexers is a specialization of [cache.TypedIndexers] for HelmRelease.
+type HelmReleaseIndexers = cache.TypedIndexers[*apisvirtualclusterv1.HelmRelease]
+
+// DeletedHelmRelease is a specialization of [cache.DeletedObject] for HelmRelease.
+type DeletedHelmRelease = cache.DeletedObject[*apisvirtualclusterv1.HelmRelease]
 
 type helmReleaseInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -32,55 +61,132 @@ type helmReleaseInformer struct {
 // NewHelmReleaseInformer constructs a new informer for HelmRelease type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedHelmReleaseInformer]).
 func NewHelmReleaseInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredHelmReleaseInformer(client, namespace, resyncPeriod, indexers, nil)
+	return NewHelmReleaseInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedHelmReleaseInformer constructs a new informer for HelmRelease type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedHelmReleaseInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers HelmReleaseIndexers) HelmReleaseIndexInformer {
+	return NewTypedHelmReleaseInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredHelmReleaseInformer constructs a new informer for HelmRelease type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredHelmReleaseInformer]).
 func NewFilteredHelmReleaseInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedHelmReleaseInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredHelmReleaseInformer constructs a new informer for HelmRelease type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredHelmReleaseInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers HelmReleaseIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) HelmReleaseIndexInformer {
+	return NewTypedHelmReleaseInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewHelmReleaseInformerWithOptions constructs a new informer for HelmRelease type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedHelmReleaseInformerWithOptions]).
+func NewHelmReleaseInformerWithOptions(client versioned.Interface, namespace string, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedHelmReleaseInformerWithOptions(client, namespace, options)
+}
+
+// NewTypedHelmReleaseInformerWithOptions constructs a new informer for HelmRelease type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedHelmReleaseInformerWithOptions(client versioned.Interface, namespace string, options internalinterfaces.InformerOptions) HelmReleaseIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "virtualcluster.devsy.sh", Version: "v1", Resource: "helmreleases"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apisvirtualclusterv1.HelmRelease](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.VirtualclusterV1().HelmReleases(namespace).List(context.Background(), options)
+				return client.VirtualclusterV1().HelmReleases(namespace).List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.VirtualclusterV1().HelmReleases(namespace).Watch(context.Background(), options)
+				return client.VirtualclusterV1().HelmReleases(namespace).Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.VirtualclusterV1().HelmReleases(namespace).List(ctx, options)
+				return client.VirtualclusterV1().HelmReleases(namespace).List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.VirtualclusterV1().HelmReleases(namespace).Watch(ctx, options)
+				return client.VirtualclusterV1().HelmReleases(namespace).Watch(ctx, opts)
 			},
 		}, client),
 		&apisvirtualclusterv1.HelmRelease{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *helmReleaseInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredHelmReleaseInformer(client, f.namespace, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedHelmReleaseInformerWithOptions(client, f.namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *helmReleaseInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apisvirtualclusterv1.HelmRelease{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *helmReleaseInformer) TypedInformer() HelmReleaseIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apisvirtualclusterv1.HelmRelease](f.factory.InformerFor(&apisvirtualclusterv1.HelmRelease{}, f.defaultInformer))
 }
 
 func (f *helmReleaseInformer) Lister() virtualclusterv1.HelmReleaseLister {
 	return virtualclusterv1.NewHelmReleaseLister(f.Informer().GetIndexer())
+}
+
+// ToTypedHelmReleaseInformer converts an untyped informer into a TypedHelmReleaseInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *HelmRelease. If that is not the case, calling type-safe methods of the returned
+// TypedHelmReleaseInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedHelmReleaseInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedHelmReleaseInformer(informer HelmReleaseInformer) TypedHelmReleaseInformer {
+	if informer, ok := informer.(TypedHelmReleaseInformer); ok {
+		return informer
+	}
+	return &helmReleaseTypedInformerAdapter{informer}
+}
+
+type helmReleaseTypedInformerAdapter struct {
+	HelmReleaseInformer
+}
+
+func (a *helmReleaseTypedInformerAdapter) TypedInformer() HelmReleaseIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apisvirtualclusterv1.HelmRelease](a.Informer())
+}
+
+// ToHelmReleaseIndexInformer converts an untyped informer into a HelmReleaseIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *HelmRelease. If that is not the case, calling type-safe methods of the returned
+// HelmReleaseIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a HelmReleaseIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToHelmReleaseIndexInformer(informer cache.SharedIndexInformer) HelmReleaseIndexInformer {
+	if informer, ok := informer.(HelmReleaseIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apisvirtualclusterv1.HelmRelease](informer)
 }

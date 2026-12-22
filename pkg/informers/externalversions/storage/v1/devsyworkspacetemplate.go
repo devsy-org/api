@@ -12,16 +12,45 @@ import (
 	storagev1 "github.com/devsy-org/api/pkg/listers/storage/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // DevsyWorkspaceTemplateInformer provides access to a shared informer and lister for
-// DevsyWorkspaceTemplates.
+// DevsyWorkspaceTemplates. Prefer using the type-safe variant (see [TypedDevsyWorkspaceTemplateInformer]).
 type DevsyWorkspaceTemplateInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() storagev1.DevsyWorkspaceTemplateLister
 }
+
+// TypedDevsyWorkspaceTemplateInformer provides access to a shared informer and lister for
+// DevsyWorkspaceTemplates, including the type-safe TypedInformer variant.
+// It is a superset of DevsyWorkspaceTemplateInformer.
+type TypedDevsyWorkspaceTemplateInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() DevsyWorkspaceTemplateIndexInformer
+	Lister() storagev1.DevsyWorkspaceTemplateLister
+}
+
+// DevsyWorkspaceTemplateIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type DevsyWorkspaceTemplateIndexInformer cache.TypedSharedIndexInformer[*apisstoragev1.DevsyWorkspaceTemplate]
+
+// DevsyWorkspaceTemplateHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for DevsyWorkspaceTemplate.
+type DevsyWorkspaceTemplateHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apisstoragev1.DevsyWorkspaceTemplate]
+
+// DevsyWorkspaceTemplateDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for DevsyWorkspaceTemplate.
+type DevsyWorkspaceTemplateDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apisstoragev1.DevsyWorkspaceTemplate]
+
+// DevsyWorkspaceTemplateFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for DevsyWorkspaceTemplate.
+type DevsyWorkspaceTemplateFilteringHandler = cache.TypedFilteringResourceEventHandler[*apisstoragev1.DevsyWorkspaceTemplate]
+
+// DevsyWorkspaceTemplateIndexers is a specialization of [cache.TypedIndexers] for DevsyWorkspaceTemplate.
+type DevsyWorkspaceTemplateIndexers = cache.TypedIndexers[*apisstoragev1.DevsyWorkspaceTemplate]
+
+// DeletedDevsyWorkspaceTemplate is a specialization of [cache.DeletedObject] for DevsyWorkspaceTemplate.
+type DeletedDevsyWorkspaceTemplate = cache.DeletedObject[*apisstoragev1.DevsyWorkspaceTemplate]
 
 type devsyWorkspaceTemplateInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type devsyWorkspaceTemplateInformer struct {
 // NewDevsyWorkspaceTemplateInformer constructs a new informer for DevsyWorkspaceTemplate type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedDevsyWorkspaceTemplateInformer]).
 func NewDevsyWorkspaceTemplateInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredDevsyWorkspaceTemplateInformer(client, resyncPeriod, indexers, nil)
+	return NewDevsyWorkspaceTemplateInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedDevsyWorkspaceTemplateInformer constructs a new informer for DevsyWorkspaceTemplate type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedDevsyWorkspaceTemplateInformer(client versioned.Interface, resyncPeriod time.Duration, indexers DevsyWorkspaceTemplateIndexers) DevsyWorkspaceTemplateIndexInformer {
+	return NewTypedDevsyWorkspaceTemplateInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredDevsyWorkspaceTemplateInformer constructs a new informer for DevsyWorkspaceTemplate type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredDevsyWorkspaceTemplateInformer]).
 func NewFilteredDevsyWorkspaceTemplateInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedDevsyWorkspaceTemplateInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredDevsyWorkspaceTemplateInformer constructs a new informer for DevsyWorkspaceTemplate type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredDevsyWorkspaceTemplateInformer(client versioned.Interface, resyncPeriod time.Duration, indexers DevsyWorkspaceTemplateIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) DevsyWorkspaceTemplateIndexInformer {
+	return NewTypedDevsyWorkspaceTemplateInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewDevsyWorkspaceTemplateInformerWithOptions constructs a new informer for DevsyWorkspaceTemplate type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedDevsyWorkspaceTemplateInformerWithOptions]).
+func NewDevsyWorkspaceTemplateInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedDevsyWorkspaceTemplateInformerWithOptions(client, options)
+}
+
+// NewTypedDevsyWorkspaceTemplateInformerWithOptions constructs a new informer for DevsyWorkspaceTemplate type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedDevsyWorkspaceTemplateInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) DevsyWorkspaceTemplateIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "storage.devsy.sh", Version: "v1", Resource: "devsyworkspacetemplates"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apisstoragev1.DevsyWorkspaceTemplate](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.StorageV1().DevsyWorkspaceTemplates().List(context.Background(), options)
+				return client.StorageV1().DevsyWorkspaceTemplates().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.StorageV1().DevsyWorkspaceTemplates().Watch(context.Background(), options)
+				return client.StorageV1().DevsyWorkspaceTemplates().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.StorageV1().DevsyWorkspaceTemplates().List(ctx, options)
+				return client.StorageV1().DevsyWorkspaceTemplates().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.StorageV1().DevsyWorkspaceTemplates().Watch(ctx, options)
+				return client.StorageV1().DevsyWorkspaceTemplates().Watch(ctx, opts)
 			},
 		}, client),
 		&apisstoragev1.DevsyWorkspaceTemplate{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *devsyWorkspaceTemplateInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredDevsyWorkspaceTemplateInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedDevsyWorkspaceTemplateInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *devsyWorkspaceTemplateInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apisstoragev1.DevsyWorkspaceTemplate{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *devsyWorkspaceTemplateInformer) TypedInformer() DevsyWorkspaceTemplateIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apisstoragev1.DevsyWorkspaceTemplate](f.factory.InformerFor(&apisstoragev1.DevsyWorkspaceTemplate{}, f.defaultInformer))
 }
 
 func (f *devsyWorkspaceTemplateInformer) Lister() storagev1.DevsyWorkspaceTemplateLister {
 	return storagev1.NewDevsyWorkspaceTemplateLister(f.Informer().GetIndexer())
+}
+
+// ToTypedDevsyWorkspaceTemplateInformer converts an untyped informer into a TypedDevsyWorkspaceTemplateInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *DevsyWorkspaceTemplate. If that is not the case, calling type-safe methods of the returned
+// TypedDevsyWorkspaceTemplateInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedDevsyWorkspaceTemplateInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedDevsyWorkspaceTemplateInformer(informer DevsyWorkspaceTemplateInformer) TypedDevsyWorkspaceTemplateInformer {
+	if informer, ok := informer.(TypedDevsyWorkspaceTemplateInformer); ok {
+		return informer
+	}
+	return &devsyWorkspaceTemplateTypedInformerAdapter{informer}
+}
+
+type devsyWorkspaceTemplateTypedInformerAdapter struct {
+	DevsyWorkspaceTemplateInformer
+}
+
+func (a *devsyWorkspaceTemplateTypedInformerAdapter) TypedInformer() DevsyWorkspaceTemplateIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apisstoragev1.DevsyWorkspaceTemplate](a.Informer())
+}
+
+// ToDevsyWorkspaceTemplateIndexInformer converts an untyped informer into a DevsyWorkspaceTemplateIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *DevsyWorkspaceTemplate. If that is not the case, calling type-safe methods of the returned
+// DevsyWorkspaceTemplateIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a DevsyWorkspaceTemplateIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToDevsyWorkspaceTemplateIndexInformer(informer cache.SharedIndexInformer) DevsyWorkspaceTemplateIndexInformer {
+	if informer, ok := informer.(DevsyWorkspaceTemplateIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apisstoragev1.DevsyWorkspaceTemplate](informer)
 }

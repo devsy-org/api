@@ -15,7 +15,7 @@ import (
 )
 
 type Interface interface {
-	Discovery() discovery.DiscoveryInterface
+	Discovery() discovery.DiscoveryInterfaces
 	ManagementV1() managementv1.ManagementV1Interface
 	StorageV1() storagev1.StorageV1Interface
 	VirtualclusterV1() virtualclusterv1.VirtualclusterV1Interface
@@ -45,7 +45,7 @@ func (c *Clientset) VirtualclusterV1() virtualclusterv1.VirtualclusterV1Interfac
 }
 
 // Discovery retrieves the DiscoveryClient
-func (c *Clientset) Discovery() discovery.DiscoveryInterface {
+func (c *Clientset) Discovery() discovery.DiscoveryInterfaces {
 	if c == nil {
 		return nil
 	}

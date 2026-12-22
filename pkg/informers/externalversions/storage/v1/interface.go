@@ -8,52 +8,52 @@ import (
 
 // Interface provides access to all the informers in this group version.
 type Interface interface {
-	// AccessKeys returns a AccessKeyInformer.
-	AccessKeys() AccessKeyInformer
-	// Apps returns a AppInformer.
-	Apps() AppInformer
-	// Clusters returns a ClusterInformer.
-	Clusters() ClusterInformer
-	// ClusterAccesses returns a ClusterAccessInformer.
-	ClusterAccesses() ClusterAccessInformer
-	// ClusterRoleTemplates returns a ClusterRoleTemplateInformer.
-	ClusterRoleTemplates() ClusterRoleTemplateInformer
-	// DevsyEnvironmentTemplates returns a DevsyEnvironmentTemplateInformer.
-	DevsyEnvironmentTemplates() DevsyEnvironmentTemplateInformer
-	// DevsyWorkspaceInstances returns a DevsyWorkspaceInstanceInformer.
-	DevsyWorkspaceInstances() DevsyWorkspaceInstanceInformer
-	// DevsyWorkspacePresets returns a DevsyWorkspacePresetInformer.
-	DevsyWorkspacePresets() DevsyWorkspacePresetInformer
-	// DevsyWorkspaceTemplates returns a DevsyWorkspaceTemplateInformer.
-	DevsyWorkspaceTemplates() DevsyWorkspaceTemplateInformer
-	// NetworkPeers returns a NetworkPeerInformer.
-	NetworkPeers() NetworkPeerInformer
-	// NodeClaims returns a NodeClaimInformer.
-	NodeClaims() NodeClaimInformer
-	// NodeEnvironments returns a NodeEnvironmentInformer.
-	NodeEnvironments() NodeEnvironmentInformer
-	// NodeProviders returns a NodeProviderInformer.
-	NodeProviders() NodeProviderInformer
-	// NodeTypes returns a NodeTypeInformer.
-	NodeTypes() NodeTypeInformer
-	// Projects returns a ProjectInformer.
-	Projects() ProjectInformer
-	// SharedSecrets returns a SharedSecretInformer.
-	SharedSecrets() SharedSecretInformer
-	// SpaceInstances returns a SpaceInstanceInformer.
-	SpaceInstances() SpaceInstanceInformer
-	// SpaceTemplates returns a SpaceTemplateInformer.
-	SpaceTemplates() SpaceTemplateInformer
-	// Tasks returns a TaskInformer.
-	Tasks() TaskInformer
-	// Teams returns a TeamInformer.
-	Teams() TeamInformer
-	// Users returns a UserInformer.
-	Users() UserInformer
-	// VirtualClusterInstances returns a VirtualClusterInstanceInformer.
-	VirtualClusterInstances() VirtualClusterInstanceInformer
-	// VirtualClusterTemplates returns a VirtualClusterTemplateInformer.
-	VirtualClusterTemplates() VirtualClusterTemplateInformer
+	// AccessKeys returns a TypedAccessKeyInformer.
+	AccessKeys() TypedAccessKeyInformer
+	// Apps returns a TypedAppInformer.
+	Apps() TypedAppInformer
+	// Clusters returns a TypedClusterInformer.
+	Clusters() TypedClusterInformer
+	// ClusterAccesses returns a TypedClusterAccessInformer.
+	ClusterAccesses() TypedClusterAccessInformer
+	// ClusterRoleTemplates returns a TypedClusterRoleTemplateInformer.
+	ClusterRoleTemplates() TypedClusterRoleTemplateInformer
+	// DevsyEnvironmentTemplates returns a TypedDevsyEnvironmentTemplateInformer.
+	DevsyEnvironmentTemplates() TypedDevsyEnvironmentTemplateInformer
+	// DevsyWorkspaceInstances returns a TypedDevsyWorkspaceInstanceInformer.
+	DevsyWorkspaceInstances() TypedDevsyWorkspaceInstanceInformer
+	// DevsyWorkspacePresets returns a TypedDevsyWorkspacePresetInformer.
+	DevsyWorkspacePresets() TypedDevsyWorkspacePresetInformer
+	// DevsyWorkspaceTemplates returns a TypedDevsyWorkspaceTemplateInformer.
+	DevsyWorkspaceTemplates() TypedDevsyWorkspaceTemplateInformer
+	// NetworkPeers returns a TypedNetworkPeerInformer.
+	NetworkPeers() TypedNetworkPeerInformer
+	// NodeClaims returns a TypedNodeClaimInformer.
+	NodeClaims() TypedNodeClaimInformer
+	// NodeEnvironments returns a TypedNodeEnvironmentInformer.
+	NodeEnvironments() TypedNodeEnvironmentInformer
+	// NodeProviders returns a TypedNodeProviderInformer.
+	NodeProviders() TypedNodeProviderInformer
+	// NodeTypes returns a TypedNodeTypeInformer.
+	NodeTypes() TypedNodeTypeInformer
+	// Projects returns a TypedProjectInformer.
+	Projects() TypedProjectInformer
+	// SharedSecrets returns a TypedSharedSecretInformer.
+	SharedSecrets() TypedSharedSecretInformer
+	// SpaceInstances returns a TypedSpaceInstanceInformer.
+	SpaceInstances() TypedSpaceInstanceInformer
+	// SpaceTemplates returns a TypedSpaceTemplateInformer.
+	SpaceTemplates() TypedSpaceTemplateInformer
+	// Tasks returns a TypedTaskInformer.
+	Tasks() TypedTaskInformer
+	// Teams returns a TypedTeamInformer.
+	Teams() TypedTeamInformer
+	// Users returns a TypedUserInformer.
+	Users() TypedUserInformer
+	// VirtualClusterInstances returns a TypedVirtualClusterInstanceInformer.
+	VirtualClusterInstances() TypedVirtualClusterInstanceInformer
+	// VirtualClusterTemplates returns a TypedVirtualClusterTemplateInformer.
+	VirtualClusterTemplates() TypedVirtualClusterTemplateInformer
 }
 
 type version struct {
@@ -67,117 +67,117 @@ func New(f internalinterfaces.SharedInformerFactory, namespace string, tweakList
 	return &version{factory: f, namespace: namespace, tweakListOptions: tweakListOptions}
 }
 
-// AccessKeys returns a AccessKeyInformer.
-func (v *version) AccessKeys() AccessKeyInformer {
+// AccessKeys returns a TypedAccessKeyInformer.
+func (v *version) AccessKeys() TypedAccessKeyInformer {
 	return &accessKeyInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// Apps returns a AppInformer.
-func (v *version) Apps() AppInformer {
+// Apps returns a TypedAppInformer.
+func (v *version) Apps() TypedAppInformer {
 	return &appInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// Clusters returns a ClusterInformer.
-func (v *version) Clusters() ClusterInformer {
+// Clusters returns a TypedClusterInformer.
+func (v *version) Clusters() TypedClusterInformer {
 	return &clusterInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// ClusterAccesses returns a ClusterAccessInformer.
-func (v *version) ClusterAccesses() ClusterAccessInformer {
+// ClusterAccesses returns a TypedClusterAccessInformer.
+func (v *version) ClusterAccesses() TypedClusterAccessInformer {
 	return &clusterAccessInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// ClusterRoleTemplates returns a ClusterRoleTemplateInformer.
-func (v *version) ClusterRoleTemplates() ClusterRoleTemplateInformer {
+// ClusterRoleTemplates returns a TypedClusterRoleTemplateInformer.
+func (v *version) ClusterRoleTemplates() TypedClusterRoleTemplateInformer {
 	return &clusterRoleTemplateInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// DevsyEnvironmentTemplates returns a DevsyEnvironmentTemplateInformer.
-func (v *version) DevsyEnvironmentTemplates() DevsyEnvironmentTemplateInformer {
+// DevsyEnvironmentTemplates returns a TypedDevsyEnvironmentTemplateInformer.
+func (v *version) DevsyEnvironmentTemplates() TypedDevsyEnvironmentTemplateInformer {
 	return &devsyEnvironmentTemplateInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// DevsyWorkspaceInstances returns a DevsyWorkspaceInstanceInformer.
-func (v *version) DevsyWorkspaceInstances() DevsyWorkspaceInstanceInformer {
+// DevsyWorkspaceInstances returns a TypedDevsyWorkspaceInstanceInformer.
+func (v *version) DevsyWorkspaceInstances() TypedDevsyWorkspaceInstanceInformer {
 	return &devsyWorkspaceInstanceInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
 }
 
-// DevsyWorkspacePresets returns a DevsyWorkspacePresetInformer.
-func (v *version) DevsyWorkspacePresets() DevsyWorkspacePresetInformer {
+// DevsyWorkspacePresets returns a TypedDevsyWorkspacePresetInformer.
+func (v *version) DevsyWorkspacePresets() TypedDevsyWorkspacePresetInformer {
 	return &devsyWorkspacePresetInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// DevsyWorkspaceTemplates returns a DevsyWorkspaceTemplateInformer.
-func (v *version) DevsyWorkspaceTemplates() DevsyWorkspaceTemplateInformer {
+// DevsyWorkspaceTemplates returns a TypedDevsyWorkspaceTemplateInformer.
+func (v *version) DevsyWorkspaceTemplates() TypedDevsyWorkspaceTemplateInformer {
 	return &devsyWorkspaceTemplateInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// NetworkPeers returns a NetworkPeerInformer.
-func (v *version) NetworkPeers() NetworkPeerInformer {
+// NetworkPeers returns a TypedNetworkPeerInformer.
+func (v *version) NetworkPeers() TypedNetworkPeerInformer {
 	return &networkPeerInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// NodeClaims returns a NodeClaimInformer.
-func (v *version) NodeClaims() NodeClaimInformer {
+// NodeClaims returns a TypedNodeClaimInformer.
+func (v *version) NodeClaims() TypedNodeClaimInformer {
 	return &nodeClaimInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
 }
 
-// NodeEnvironments returns a NodeEnvironmentInformer.
-func (v *version) NodeEnvironments() NodeEnvironmentInformer {
+// NodeEnvironments returns a TypedNodeEnvironmentInformer.
+func (v *version) NodeEnvironments() TypedNodeEnvironmentInformer {
 	return &nodeEnvironmentInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
 }
 
-// NodeProviders returns a NodeProviderInformer.
-func (v *version) NodeProviders() NodeProviderInformer {
+// NodeProviders returns a TypedNodeProviderInformer.
+func (v *version) NodeProviders() TypedNodeProviderInformer {
 	return &nodeProviderInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// NodeTypes returns a NodeTypeInformer.
-func (v *version) NodeTypes() NodeTypeInformer {
+// NodeTypes returns a TypedNodeTypeInformer.
+func (v *version) NodeTypes() TypedNodeTypeInformer {
 	return &nodeTypeInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// Projects returns a ProjectInformer.
-func (v *version) Projects() ProjectInformer {
+// Projects returns a TypedProjectInformer.
+func (v *version) Projects() TypedProjectInformer {
 	return &projectInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// SharedSecrets returns a SharedSecretInformer.
-func (v *version) SharedSecrets() SharedSecretInformer {
+// SharedSecrets returns a TypedSharedSecretInformer.
+func (v *version) SharedSecrets() TypedSharedSecretInformer {
 	return &sharedSecretInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
 }
 
-// SpaceInstances returns a SpaceInstanceInformer.
-func (v *version) SpaceInstances() SpaceInstanceInformer {
+// SpaceInstances returns a TypedSpaceInstanceInformer.
+func (v *version) SpaceInstances() TypedSpaceInstanceInformer {
 	return &spaceInstanceInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
 }
 
-// SpaceTemplates returns a SpaceTemplateInformer.
-func (v *version) SpaceTemplates() SpaceTemplateInformer {
+// SpaceTemplates returns a TypedSpaceTemplateInformer.
+func (v *version) SpaceTemplates() TypedSpaceTemplateInformer {
 	return &spaceTemplateInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// Tasks returns a TaskInformer.
-func (v *version) Tasks() TaskInformer {
+// Tasks returns a TypedTaskInformer.
+func (v *version) Tasks() TypedTaskInformer {
 	return &taskInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// Teams returns a TeamInformer.
-func (v *version) Teams() TeamInformer {
+// Teams returns a TypedTeamInformer.
+func (v *version) Teams() TypedTeamInformer {
 	return &teamInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// Users returns a UserInformer.
-func (v *version) Users() UserInformer {
+// Users returns a TypedUserInformer.
+func (v *version) Users() TypedUserInformer {
 	return &userInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
-// VirtualClusterInstances returns a VirtualClusterInstanceInformer.
-func (v *version) VirtualClusterInstances() VirtualClusterInstanceInformer {
+// VirtualClusterInstances returns a TypedVirtualClusterInstanceInformer.
+func (v *version) VirtualClusterInstances() TypedVirtualClusterInstanceInformer {
 	return &virtualClusterInstanceInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
 }
 
-// VirtualClusterTemplates returns a VirtualClusterTemplateInformer.
-func (v *version) VirtualClusterTemplates() VirtualClusterTemplateInformer {
+// VirtualClusterTemplates returns a TypedVirtualClusterTemplateInformer.
+func (v *version) VirtualClusterTemplates() TypedVirtualClusterTemplateInformer {
 	return &virtualClusterTemplateInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }

@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // SelfInformer provides access to a shared informer and lister for
-// Selves.
+// Selves. Prefer using the type-safe variant (see [TypedSelfInformer]).
 type SelfInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.SelfLister
 }
+
+// TypedSelfInformer provides access to a shared informer and lister for
+// Selves, including the type-safe TypedInformer variant.
+// It is a superset of SelfInformer.
+type TypedSelfInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() SelfIndexInformer
+	Lister() managementv1.SelfLister
+}
+
+// SelfIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type SelfIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.Self]
+
+// SelfHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for Self.
+type SelfHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.Self]
+
+// SelfDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for Self.
+type SelfDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.Self]
+
+// SelfFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for Self.
+type SelfFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.Self]
+
+// SelfIndexers is a specialization of [cache.TypedIndexers] for Self.
+type SelfIndexers = cache.TypedIndexers[*apismanagementv1.Self]
+
+// DeletedSelf is a specialization of [cache.DeletedObject] for Self.
+type DeletedSelf = cache.DeletedObject[*apismanagementv1.Self]
 
 type selfInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type selfInformer struct {
 // NewSelfInformer constructs a new informer for Self type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedSelfInformer]).
 func NewSelfInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredSelfInformer(client, resyncPeriod, indexers, nil)
+	return NewSelfInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedSelfInformer constructs a new informer for Self type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedSelfInformer(client versioned.Interface, resyncPeriod time.Duration, indexers SelfIndexers) SelfIndexInformer {
+	return NewTypedSelfInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredSelfInformer constructs a new informer for Self type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredSelfInformer]).
 func NewFilteredSelfInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedSelfInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredSelfInformer constructs a new informer for Self type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredSelfInformer(client versioned.Interface, resyncPeriod time.Duration, indexers SelfIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) SelfIndexInformer {
+	return NewTypedSelfInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewSelfInformerWithOptions constructs a new informer for Self type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedSelfInformerWithOptions]).
+func NewSelfInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedSelfInformerWithOptions(client, options)
+}
+
+// NewTypedSelfInformerWithOptions constructs a new informer for Self type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedSelfInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) SelfIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "selves"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.Self](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().Selves().List(context.Background(), options)
+				return client.ManagementV1().Selves().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().Selves().Watch(context.Background(), options)
+				return client.ManagementV1().Selves().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().Selves().List(ctx, options)
+				return client.ManagementV1().Selves().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().Selves().Watch(ctx, options)
+				return client.ManagementV1().Selves().Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.Self{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *selfInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredSelfInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedSelfInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *selfInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.Self{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *selfInformer) TypedInformer() SelfIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.Self](f.factory.InformerFor(&apismanagementv1.Self{}, f.defaultInformer))
 }
 
 func (f *selfInformer) Lister() managementv1.SelfLister {
 	return managementv1.NewSelfLister(f.Informer().GetIndexer())
+}
+
+// ToTypedSelfInformer converts an untyped informer into a TypedSelfInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *Self. If that is not the case, calling type-safe methods of the returned
+// TypedSelfInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedSelfInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedSelfInformer(informer SelfInformer) TypedSelfInformer {
+	if informer, ok := informer.(TypedSelfInformer); ok {
+		return informer
+	}
+	return &selfTypedInformerAdapter{informer}
+}
+
+type selfTypedInformerAdapter struct {
+	SelfInformer
+}
+
+func (a *selfTypedInformerAdapter) TypedInformer() SelfIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.Self](a.Informer())
+}
+
+// ToSelfIndexInformer converts an untyped informer into a SelfIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *Self. If that is not the case, calling type-safe methods of the returned
+// SelfIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a SelfIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToSelfIndexInformer(informer cache.SharedIndexInformer) SelfIndexInformer {
+	if informer, ok := informer.(SelfIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.Self](informer)
 }

@@ -12,16 +12,45 @@ import (
 	managementv1 "github.com/devsy-org/api/pkg/listers/management/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // DatabaseConnectorInformer provides access to a shared informer and lister for
-// DatabaseConnectors.
+// DatabaseConnectors. Prefer using the type-safe variant (see [TypedDatabaseConnectorInformer]).
 type DatabaseConnectorInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() managementv1.DatabaseConnectorLister
 }
+
+// TypedDatabaseConnectorInformer provides access to a shared informer and lister for
+// DatabaseConnectors, including the type-safe TypedInformer variant.
+// It is a superset of DatabaseConnectorInformer.
+type TypedDatabaseConnectorInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() DatabaseConnectorIndexInformer
+	Lister() managementv1.DatabaseConnectorLister
+}
+
+// DatabaseConnectorIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type DatabaseConnectorIndexInformer cache.TypedSharedIndexInformer[*apismanagementv1.DatabaseConnector]
+
+// DatabaseConnectorHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for DatabaseConnector.
+type DatabaseConnectorHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apismanagementv1.DatabaseConnector]
+
+// DatabaseConnectorDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for DatabaseConnector.
+type DatabaseConnectorDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apismanagementv1.DatabaseConnector]
+
+// DatabaseConnectorFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for DatabaseConnector.
+type DatabaseConnectorFilteringHandler = cache.TypedFilteringResourceEventHandler[*apismanagementv1.DatabaseConnector]
+
+// DatabaseConnectorIndexers is a specialization of [cache.TypedIndexers] for DatabaseConnector.
+type DatabaseConnectorIndexers = cache.TypedIndexers[*apismanagementv1.DatabaseConnector]
+
+// DeletedDatabaseConnector is a specialization of [cache.DeletedObject] for DatabaseConnector.
+type DeletedDatabaseConnector = cache.DeletedObject[*apismanagementv1.DatabaseConnector]
 
 type databaseConnectorInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -31,55 +60,132 @@ type databaseConnectorInformer struct {
 // NewDatabaseConnectorInformer constructs a new informer for DatabaseConnector type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedDatabaseConnectorInformer]).
 func NewDatabaseConnectorInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredDatabaseConnectorInformer(client, resyncPeriod, indexers, nil)
+	return NewDatabaseConnectorInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedDatabaseConnectorInformer constructs a new informer for DatabaseConnector type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedDatabaseConnectorInformer(client versioned.Interface, resyncPeriod time.Duration, indexers DatabaseConnectorIndexers) DatabaseConnectorIndexInformer {
+	return NewTypedDatabaseConnectorInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredDatabaseConnectorInformer constructs a new informer for DatabaseConnector type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredDatabaseConnectorInformer]).
 func NewFilteredDatabaseConnectorInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
+	return NewTypedDatabaseConnectorInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredDatabaseConnectorInformer constructs a new informer for DatabaseConnector type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredDatabaseConnectorInformer(client versioned.Interface, resyncPeriod time.Duration, indexers DatabaseConnectorIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) DatabaseConnectorIndexInformer {
+	return NewTypedDatabaseConnectorInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewDatabaseConnectorInformerWithOptions constructs a new informer for DatabaseConnector type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedDatabaseConnectorInformerWithOptions]).
+func NewDatabaseConnectorInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedDatabaseConnectorInformerWithOptions(client, options)
+}
+
+// NewTypedDatabaseConnectorInformerWithOptions constructs a new informer for DatabaseConnector type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedDatabaseConnectorInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) DatabaseConnectorIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "management.devsy.sh", Version: "v1", Resource: "databaseconnectors"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.DatabaseConnector](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().DatabaseConnectors().List(context.Background(), options)
+				return client.ManagementV1().DatabaseConnectors().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().DatabaseConnectors().Watch(context.Background(), options)
+				return client.ManagementV1().DatabaseConnectors().Watch(context.Background(), opts)
 			},
-			ListWithContextFunc: func(ctx context.Context, options metav1.ListOptions) (runtime.Object, error) {
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().DatabaseConnectors().List(ctx, options)
+				return client.ManagementV1().DatabaseConnectors().List(ctx, opts)
 			},
-			WatchFuncWithContext: func(ctx context.Context, options metav1.ListOptions) (watch.Interface, error) {
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ManagementV1().DatabaseConnectors().Watch(ctx, options)
+				return client.ManagementV1().DatabaseConnectors().Watch(ctx, opts)
 			},
 		}, client),
 		&apismanagementv1.DatabaseConnector{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *databaseConnectorInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredDatabaseConnectorInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedDatabaseConnectorInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *databaseConnectorInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apismanagementv1.DatabaseConnector{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *databaseConnectorInformer) TypedInformer() DatabaseConnectorIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.DatabaseConnector](f.factory.InformerFor(&apismanagementv1.DatabaseConnector{}, f.defaultInformer))
 }
 
 func (f *databaseConnectorInformer) Lister() managementv1.DatabaseConnectorLister {
 	return managementv1.NewDatabaseConnectorLister(f.Informer().GetIndexer())
+}
+
+// ToTypedDatabaseConnectorInformer converts an untyped informer into a TypedDatabaseConnectorInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *DatabaseConnector. If that is not the case, calling type-safe methods of the returned
+// TypedDatabaseConnectorInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedDatabaseConnectorInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedDatabaseConnectorInformer(informer DatabaseConnectorInformer) TypedDatabaseConnectorInformer {
+	if informer, ok := informer.(TypedDatabaseConnectorInformer); ok {
+		return informer
+	}
+	return &databaseConnectorTypedInformerAdapter{informer}
+}
+
+type databaseConnectorTypedInformerAdapter struct {
+	DatabaseConnectorInformer
+}
+
+func (a *databaseConnectorTypedInformerAdapter) TypedInformer() DatabaseConnectorIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.DatabaseConnector](a.Informer())
+}
+
+// ToDatabaseConnectorIndexInformer converts an untyped informer into a DatabaseConnectorIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *DatabaseConnector. If that is not the case, calling type-safe methods of the returned
+// DatabaseConnectorIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a DatabaseConnectorIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToDatabaseConnectorIndexInformer(informer cache.SharedIndexInformer) DatabaseConnectorIndexInformer {
+	if informer, ok := informer.(DatabaseConnectorIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apismanagementv1.DatabaseConnector](informer)
 }
