@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.61](https://github.com/devsy-org/api/compare/v1.0.60...v1.0.61) (2026-12-22)
+
+
+### Bug Fixes
+
+* repair go.mod and regenerate code ([11d15de](https://github.com/devsy-org/api/commit/11d15de147826e8d27cc6052a1b4ad87393e1a3d))
+
 ## [1.0.60](https://github.com/devsy-org/api/compare/v1.0.59...v1.0.60) (2026-12-22)
 
 
