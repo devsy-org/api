@@ -7,7 +7,7 @@ require (
 	github.com/devsy-org/agentapi v1.0.1
 	github.com/devsy-org/apiserver v1.5.7
 	github.com/ghodss/yaml v1.0.0
-	github.com/urfave/cli/v3 v3.16.1
+	github.com/urfave/cli/v3 v3.16.2
 	google.golang.org/grpc v1.86.0
 	google.golang.org/protobuf v1.36.12
 	k8s.io/api v0.38.0
